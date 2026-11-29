@@ -892,14 +892,20 @@ function lineFor(x){
   const spec=`${x.r} otaq · ${fmt(x.t)} m² ümumi · ${fmt(x.n)} m² daxili`;
   let pay = "Qiymət: sorğu ilə";
   if(r) pay = r.mode==="full" ? `Qiymət ${usd(r.price)} → tam ödənişlə (−${DISC}%) ${usd(r.total)}` : `Qiymət ${usd(r.price)} · ilkin ${r.downPct}% ${usd(r.down)} + ${r.months} ay × ${usd(r.monthly)} (0%)`;
-  return {head,spec,pay};
+  // no price yet: a ready-made price request the buyer sends to the sales office
+  const ask = r ? "" : `Salam. Riviera ${x.blk} (Blok ${"ABC"[x.blk-1]}), ${x.f}${ORD[x.f]} mərtəbədə yerləşən №${x.u} mənzil (${fmt(x.t)} m²) ilə maraqlanıram. Zəhmət olmasa, bu mənzilin kvadrat metr qiymətini, ümumi qiymətini və ödəniş şərtlərini göndərəsiniz. Qiymət təklifinizi gözləyirəm. Təşəkkür edirəm.`;
+  if(!r) pay = "Qiymət sorğusu";
+  return {head,spec,pay,ask};
 }
 function selText(){
   const nm=$("#sel-name").value.trim(), ph=$("#sel-phone").value.trim(), nt=$("#sel-note").value.trim();
   const L=["Salam! Riviera Private Residential Club üzrə seçdiyim mənzillər:",""];
   SEL.forEach((x,i)=>{ const l=lineFor(x); L.push(`${i+1}. ${l.head}`,`   ${l.spec}`,`   ${l.pay}`,""); });
   if(nm) L.push(`Ad: ${nm}`); if(ph) L.push(`Telefon: ${ph}`); if(nt) L.push(`Qeyd: ${nt}`);
-  L.push("","Zəhmət olmasa, mənimlə əlaqə saxlayın.");
+  const un=SEL.filter(x=>!calcFor(x.price,x.mode,x.dp,x.m));
+  if(un.length===1) L.push(lineFor(un[0]).ask.replace(/^Salam\. /,""));       // greeting is already at the top
+  else if(un.length>1) L.push(`Yuxarıda seçdiyim mənzillərlə (${un.map(x=>"№"+x.u).join(", ")}) maraqlanıram. Zəhmət olmasa, hər biri üçün kvadrat metr qiymətini, ümumi qiyməti və ödəniş şərtlərini göndərəsiniz. Qiymət təklifinizi gözləyirəm. Təşəkkür edirəm.`);
+  else L.push("","Zəhmət olmasa, mənimlə əlaqə saxlayın.");
   return L.join("\n");
 }
 function renderSel(){
@@ -933,7 +939,7 @@ async function drawUnitPlan(x,item,bx,by,bw,bh){
   x.lineWidth=3/sc; x.strokeStyle="#d2a965"; x.stroke(); x.restore();
 }
 async function offerCanvas(){
-  const W=1240, pad=90, RH=1180, nm=$("#sel-name").value.trim(), ph=$("#sel-phone").value.trim();
+  const W=1240, pad=90, RH=1260, nm=$("#sel-name").value.trim(), ph=$("#sel-phone").value.trim();
   const rows=SEL.map(lineFor), H=Math.max(1754, 520+rows.length*RH+200);
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
   x.fillStyle="#0f1a20"; x.fillRect(0,0,W,H); x.strokeStyle="rgba(210,169,101,.6)"; x.lineWidth=2; x.strokeRect(40,40,W-80,H-80);
@@ -956,6 +962,8 @@ async function offerCanvas(){
     x.fillStyle="#7f8e92"; x.font='600 20px Jost,system-ui,sans-serif'; x.fillText("ÖDƏNİŞ",pad,ty+20); ty+=60;
     x.fillStyle="#d2a965"; x.font='500 30px Jost,system-ui,sans-serif';
     wrapText(x,l.pay,W-2*pad).forEach(t=>{ x.fillText(t,pad,ty); ty+=40; });
+    if(l.ask){ ty+=8; x.fillStyle="#ece3d2"; x.font='400 25px Jost,system-ui,sans-serif';
+      wrapText(x,l.ask,W-2*pad).forEach(t=>{ x.fillText(t,pad,ty); ty+=36; }); }
     y+=RH; }
   x.fillStyle="#7f8e92"; x.font='400 20px Jost,system-ui,sans-serif';
   x.fillText(`Tam ödənişdə ${DISC}% endirim. Hissə-hissə: tam qiymətdən ${DOWN}% ilkin ödəniş, qalan məbləğ ${MONTHS} ayadək faizsiz.`,pad,H-150);
@@ -1081,7 +1089,7 @@ const D={
 "Hesablamaq üçün qiyməti yazın.":["Введите цену для расчёта.","Enter a price to calculate."],
 "Bu mənzili seç":["Выбрать эту квартиру","Choose this apartment"],"Seçimdə yenilə ✓":["Обновить в выборе ✓","Update in selection ✓"],
 "Qiymət":["Цена","Price"],"Tam ödənişlə":["При полной оплате","With full payment"],"Aylıq ödəniş (0%)":["Ежемесячно (0%)","Monthly (0%)"],
-"Qiymət: sorğu ilə":["Цена: по запросу","Price: on request"],
+"Qiymət: sorğu ilə":["Цена: по запросу","Price: on request"],"Qiymət sorğusu":["Запрос цены","Price request"],
 "Riviera kompleksi dənizdən, gün batımında":["Комплекс Riviera с моря на закате","Riviera seen from the sea at sunset"],
 "Əvvəlki şəkil":["Предыдущее фото","Previous image"],"Növbəti şəkil":["Следующее фото","Next image"],
 "Riviera həyat tərzi":["Жизнь в Riviera","Life at Riviera"],"Terasdan hovuza və dənizə baxış":["Вид с террасы на бассейн и море","View from the terrace to the pool and sea"],
