@@ -2543,6 +2543,8 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
 .vsvg .mu{stroke:rgba(236,227,210,.2);stroke-width:.35}
 .vsvg .fr{stroke:rgba(236,227,210,.5);stroke-width:.7}
 .vsvg .dk{fill:#0d171c;stroke:rgba(236,227,210,.25);stroke-width:.4}
+.vsvg .slab{fill:#3a525c;stroke:rgba(236,227,210,.5);stroke-width:.5}
+.vsvg .fl.on .slab{fill:#3d4d52}
 .vsvg .bd{fill:#22343c;stroke:rgba(236,227,210,.3);stroke-width:.4}
 .vsvg .mendR{fill:url(#mslR);stroke:none}
 .vsvg .mendL{fill:url(#mslL);stroke:none}
@@ -2557,19 +2559,21 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
 .vsvg .bu{fill:#2c4a34}
 .vsvg .bu2{fill:#3d6546}
 .vsvg .gb{fill:rgba(170,205,215,.10);stroke:rgba(236,227,210,.35);stroke-width:.4}
-.vsvg .fl.on .mu{stroke:rgba(60,40,10,.45)}
-.vsvg .fl.on .fr{stroke:#f0d9ab}
-.vsvg .fl.on .dk,.vsvg .fl.on .bd{fill:rgba(120,90,40,.55)}
+.vsvg .fl.on .mu{stroke:rgba(52,34,16,.85);stroke-width:.55}
+.vsvg .fl.on .fr{stroke:rgba(255,214,150,.55)}
+.vsvg .fl.on .dk{fill:#1a1610}
 .vsvg .grd{stroke:rgba(210,169,101,.6);stroke-width:1}
 .vsvg .fl{cursor:pointer;outline:none}
 .vsvg .fl .hit{fill:transparent}
 .vsvg .fl .gl{transition:fill .3s,stroke .3s}
+.vsvg .fl.on .gl{animation:roomOn .55s ease-out both}
+@keyframes roomOn{from{opacity:.25}to{opacity:1}}
 .vsvg .fl .st,.vsvg .fl .st2{transition:fill .3s}
 .vsvg .fl:hover .gl,.vsvg .fl:focus-visible .gl{fill:rgba(236,227,210,.26)}
 .vsvg .fl:hover .st,.vsvg .fl:hover .st2{fill:#21343d}
-.vsvg .fl.on .gl{fill:rgba(231,194,127,.9);stroke:#f0d9ab}
-.vsvg .fl.on .st,.vsvg .fl.on .st2{fill:rgba(210,169,101,.28);stroke:rgba(231,194,127,.8)}
-.vsvg .fl.on .rl{stroke:#f3e1bd}
+.vsvg .fl.on .gl{fill:url(#roomLight);stroke:rgba(70,46,20,.9);stroke-width:.6;filter:url(#winGlow)}
+.vsvg .fl.on .st,.vsvg .fl.on .st2{fill:#1c2a30;stroke:rgba(255,205,140,.35)}
+.vsvg .fl.on .rl{stroke:rgba(40,26,12,.9)}
 .vsvg .fl.soon .gl{fill:rgba(236,227,210,.03);stroke-dasharray:1.6 1.2}
 .vsvg .fl text{font-family:var(--f-body);font-size:9.5px;letter-spacing:.06em;fill:var(--stone-dim)}
 .vsvg .fl text.free{fill:#7fd3a0}
@@ -2607,7 +2611,15 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
     const gr=(id,x1,x2,c1,o1,c2,o2)=>{const lg=E("linearGradient",{id,x1,y1:"0",x2,y2:"0"},defs);
       E("stop",{offset:"0","stop-color":c1,"stop-opacity":o1},lg);E("stop",{offset:"1","stop-color":c2,"stop-opacity":o2},lg);};
     gr("mslR","0","1","#18252c",1,"#24353d",1);      // right end face: catches the light toward its outer edge
-    gr("mslL","0","1","#0c151a",1,"#121d23",1); }   // left end face: in shade
+    gr("mslL","0","1","#0c151a",1,"#121d23",1);
+    // warm room light for the chosen floor: brighter low in the room, softer toward the ceiling
+    const rl=E("linearGradient",{id:"roomLight",x1:"0",y1:"0",x2:"0",y2:"1"},defs);
+    [["0","#f2b766"],["0.55","#ffd08a"],["1","#ffe2ad"]].forEach(([o,c])=>E("stop",{offset:o,"stop-color":c},rl));
+    // light spilling out through the window frames onto the facade
+    const fg=E("filter",{id:"winGlow",x:"-60%",y:"-60%",width:"220%",height:"220%"},defs);
+    E("feGaussianBlur",{in:"SourceGraphic",stdDeviation:"3.2",result:"b"},fg);
+    E("feColorMatrix",{in:"b",type:"matrix",values:"1 0 0 0 0.05  0 0.85 0 0 0  0 0 0.55 0 0  0 0 0 0.85 0",result:"g"},fg);
+    const mg=E("feMerge",{},fg);E("feMergeNode",{in:"g"},mg);E("feMergeNode",{in:"SourceGraphic"},mg); }   // left end face: in shade
   const soonList=(typeof NOT_ON_SALE!=="undefined")?NOT_ON_SALE:[];
   let y0=0;const base={};for(let f=1;f<=12;f++){base[f]=y0;y0+=fh(f);}
   const R=(g,c,x,y,w,h)=>E("rect",{class:c,x:X(x),y:Y(y+h),width:w*S,height:h*S*SY},g);
