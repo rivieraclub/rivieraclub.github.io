@@ -1038,7 +1038,7 @@ canEdit=true; document.body.classList.add("can-edit");
 fetch(`state.json?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.units) return; STATE.units=j.units; STATE.pricing=j.pricing||{}; STATE.updated=j.updated; rerender(); refreshCounts(); }).catch(()=>{});
 </script>
 
-<script>window.__hzSunTop=w=>w?70:50;</script>
+<script>window.__hzSunTop=w=>w?190:150;</script>
 <script>window.__heroMobZoom=1.45;</script><style id="i18n-css">
 .langsw{display:inline-flex;border:1px solid rgba(236,227,210,.35);border-radius:999px;overflow:hidden;margin-right:10px}
 .langsw button{background:transparent;border:0;color:var(--stone-dim);font:500 .7rem/1 var(--f-body);letter-spacing:.14em;padding:.62em .8em;cursor:pointer;transition:background .2s,color .2s}
@@ -1896,6 +1896,7 @@ vec3 sunsetSky(float t,float dist,float warm){
   vec3 top=mix(vec3(.10,.14,.22),vec3(.05,.07,.11),1.-warm);
   vec3 mid=mix(vec3(.55,.36,.34),vec3(.16,.13,.15),1.-warm);
   vec3 low=mix(vec3(1.,.58,.26),vec3(.42,.20,.12),1.-warm);
+  low=mix(low,mix(vec3(.66,.40,.40),vec3(.30,.17,.16),1.-warm),smoothstep(.12,.85,dist)*.75);   // away from the sun the horizon turns dusty rose
   vec3 c=mix(top,mid,smoothstep(.05,.7,t)); c=mix(c,low,smoothstep(.6,1.,t));
   c+=vec3(1.,.7,.38)*exp(-dist*5.5)*.5*warm + vec3(1.,.86,.6)*exp(-dist*16.)*.55*warm;
   return c;
@@ -1915,21 +1916,31 @@ void main(){
     vec2 q=vec2(x,y)-S; float dist=length(q);
     if(!night){
       col=sunsetSky(max(t,0.),dist,warm);
+      { vec2 hq=vec2((x-S.x)*.32,(y-S.y)*1.15); col+=vec3(1.,.6,.3)*exp(-length(hq)*3.2)*.32*warm*smoothstep(.25,1.,t); }
       float lowSun=smoothstep(.45,.68,S.y);           // sun reddens near the horizon
       vec2 cp=vec2(x*1.3+TM*.006,y*6.5);
       float c=fbm(cp+vec2(fbm(cp*.6+TM*.01)*.8,0.));
       float band=smoothstep(.05,.25,t)*(1.-smoothstep(.55,.8,t));
-      float ca=smoothstep(.55,.8,c)*band*.75;
+      float ca=smoothstep(.52,.8,c)*band*.85;
       vec3 cl=mix(vec3(.32,.24,.28),vec3(1.,.6,.4),clamp(1.-dist*1.8,0.,1.)*warm);
       cl=mix(cl,vec3(1.,.85,.62),smoothstep(.72,.9,c)*exp(-dist*2.6)*warm*.7);
+      cl+=vec3(1.,.55,.3)*exp(-dist*3.2)*smoothstep(.6,.85,c)*.25*warm;   // warm rim on clouds near the sun
       float fl=1.+.16*smoothstep(.1,0.,hz-S.y);
       vec2 sq=vec2(q.x,q.y*fl); float sd=length(sq)/rad;
-      float disk=smoothstep(1.,.985,sd);
-      vec3 core=mix(vec3(1.,.98,.9),vec3(1.,.62,.30),lowSun);
-      vec3 rim=mix(vec3(1.,.72,.38),vec3(.95,.38,.16),lowSun);
-      vec3 sunc=mix(core,rim,pow(clamp(sd,0.,1.),2.4));
-      col+=vec3(1.,.75,.45)*exp(-max(sd-1.,0.)*3.)*.25*warm;   // bloom
+      // a real sun as a camera sees it: blown-out white-hot core, soft edge without a hard rim,
+      // warm halo in several sizes and a faint horizontal glare
+      float disk=1.-smoothstep(.8,1.08,sd);
+      float core=1.-smoothstep(0.,.8,sd);
+      vec3 hot=mix(vec3(1.,.985,.95),vec3(1.,.88,.64),lowSun*.85);
+      vec3 edge=mix(vec3(1.,.9,.72),vec3(1.,.62,.34),lowSun);
+      vec3 sunc=mix(edge,hot,pow(core,.4)); sunc=mix(sunc,hot,(1.-lowSun)*.35);
+      float r1=max(sd-1.,0.);
+      vec3 gc=mix(vec3(1.,.88,.62),vec3(1.,.6,.32),lowSun);
+      col+=gc*(exp(-max(sd-.5,0.)*2.4)*.22+exp(-sd*.9)*.12+exp(-sd*.35)*.05)*warm;   // glow fades steadily outward: no bright ring
+      col+=gc*exp(-abs(q.y)*H/DP*.12)*exp(-abs(q.x)/rad*.6)*.18*warm;
       col=mix(col,sunc,disk);
+      // near the horizon the lower part of the disk is seen through more air: a little dimmer and redder
+      col=mix(col,col*vec3(1.,.8,.62),disk*lowSun*smoothstep(-.4,1.,q.y/rad)*.35);
       col=mix(col,cl,ca*(1.-disk*.8));
       col=mix(col,mix(vec3(1.,.66,.4),vec3(.35,.2,.15),1.-warm),smoothstep(.85,1.,t)*.3);
       col*=mix(1.,.38,dusk*(1.-smoothstep(.7,1.,t)*.4));
@@ -1994,20 +2005,23 @@ void main(){
     sea*=.82+.36*sw;
     // horizontally stretched glints (screen space, larger near the viewer)
     float scl=(.25+d*1.6)*DP;
-    vec2 gp=vec2(px.x/(9.*scl),px.y/(1.6*scl));
+    vec2 gp=vec2(px.x/(5.5*scl),px.y/(1.05*scl));        // finer, sharper sparkles
     float gn=nz(gp+vec2(TM*.35,-TM*1.1))*.6+nz(gp*2.1+vec2(-TM*.5,-TM*1.6))*.4;
     float sx=S.x, wpath=(night?.025:.04)+d*(night?.09:.15);
     float m=exp(-pow((x-sx)/wpath,2.));
     float above=clamp((hz-(S.y-rad))/(2.*rad),0.,1.); float vis=night?1.:above*above*(1.-dusk*.5);
-    float glit=pow(smoothstep(.55,.92,gn),2.)*m*vis;
+    float glit=pow(smoothstep(night?.55:.5,.92,gn),2.)*m*vis;
     vec3 rc=night?vec3(.88,.9,.92):mix(vec3(1.,.8,.5),vec3(1.,.5,.25),smoothstep(.45,.7,S.y));
-    col=sea + rc*glit*(night?.9:1.5) + rc*m*vis*(night?.05:.16)*(1.-d*.7);
+    col=sea + rc*glit*(night?.9:1.6) + rc*m*vis*(night?.05:.16+.3*exp(-d*7.))*(1.-d*.7);
     col+=rc*exp(-d*90.)*(night?.06:.25)*vis;
     col+=(night?vec3(.10,.12,.15):vec3(.35,.22,.16))*exp(-d*25.)*.25;   // haze at the horizon
   }
   col+=(h1(fc+fract(TM))-.5)*.012;
   float a=1.;
-  if(EXT>0.){ a=clamp(fc.y/ex,0.,1.); if(MODE>.5){ a=a*a*(3.-2.*a); } else { a=a*a*a*(a*(a*6.-15.)+10.); a*=a; } }
+  if(EXT>0.){ a=clamp(fc.y/ex,0.,1.); if(MODE>.5){ a=a*a*(3.-2.*a); } else {
+    // day: the edge toward the sea above is soft and wavy (drifts slowly), never a straight line
+    float wv=(fbm(vec2(fc.x/(170.*DP),TM*.04))-.5)*.6+sin(fc.x/(240.*DP)+TM*.12)*.1+sin(fc.x/(97.*DP)-TM*.09)*.05;
+    a=clamp((fc.y/ex-.12)/.88+wv,0.,1.); a=a*a*a*(a*(a*6.-15.)+10.); a*=a; } }
   if(EXB>0.){ float bb=smoothstep(0.,eb,R.y-fc.y); a*=bb*bb*(3.-2.*bb); }
   gl_FragColor=vec4(col*a,a);
 }`;
