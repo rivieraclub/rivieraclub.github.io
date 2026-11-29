@@ -710,6 +710,8 @@ function openDrawer(num){
   const z = el("svg",{viewBox:vb.join(" ")},1);
   const IB = F.W ? [0,0,F.W,F.H] : F.vb;
   z.append(el("image",{href:F.img||`plan-${cur}.webp`,x:IB[0],y:IB[1],width:IB[2],height:IB[3],preserveAspectRatio:"none"},1));
+  // sharper copy of the same plan for the zoomed flat view (loads on top of the light one)
+  z.append(el("image",{href:"hd/"+(F.img||`plan-${cur}.webp`),x:IB[0],y:IB[1],width:IB[2],height:IB[3],preserveAspectRatio:"none"},1));
   const mask = el("path",{d:`M${vb[0]-5},${vb[1]-5}h${vb[2]+10}v${vb[3]+10}h-${vb[2]+10}Z`+pathD(u.polys),"fill-rule":"evenodd",fill:"rgba(16,27,33,.72)"},1);
   const ol = el("path",{d:pathD(u.polys),fill:"none","stroke-width":3},1); ol.style.stroke = TCOL[u.r];
   z.append(mask, ol);
@@ -912,7 +914,7 @@ function wrapText(x,txt,maxW){ const words=txt.split(" "), out=[]; let line=""; 
 async function drawUnitPlan(x,item,bx,by,bw,bh){
   const F=(BLK[item.blk]||[]).find(f=>f.f===item.f); if(!F) return;
   const base=F.units.find(u=>u.k===item.k); if(!base) return; const u=U(base), P=u.polys&&u.polys[0]; if(!P||P.length<3) return;
-  const im=await loadImg(F.img||`plan-${item.f}.webp`); if(!im) return;
+  const im=(await loadImg("hd/"+(F.img||`plan-${item.f}.webp`)))||(await loadImg(F.img||`plan-${item.f}.webp`)); if(!im) return;
   const IB=F.W?[0,0,F.W,F.H]:F.vb, sx=im.naturalWidth/IB[2], sy=im.naturalHeight/IB[3];
   const pts=P.map(q=>[(q[0]-IB[0])*sx,(q[1]-IB[1])*sy]);
   const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]); let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
