@@ -2529,5 +2529,194 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
     hero.style.setProperty("--hp",e.toFixed(3));if(e>=.99)hero.setAttribute("data-hp-off","");else hero.removeAttribute("data-hp-off");}
   addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(up)},{passive:true});up();})();
 </script>
+<style id="elev-svg-css">
+/* TEST: refined vector elevation of the Riviera short facade (built from the renders) */
+.board.vsv{grid-template-columns:clamp(300px,27vw,390px) minmax(0,1fr)}
+.elev.vsv>svg:not(.vsvg),.elev.vsv>.elev-cap:not(.vcap),.elev.vsv>.relev,.elev.vsv>.rcap{display:none}
+.vsvg{width:100%;height:auto;display:block;overflow:visible}
+.vsvg .st{fill:#16252c;stroke:rgba(236,227,210,.34);stroke-width:.6}
+.vsvg .st2{fill:#1b2c34;stroke:rgba(236,227,210,.42);stroke-width:.6}
+.vsvg .gl{fill:rgba(236,227,210,.07);stroke:rgba(236,227,210,.28);stroke-width:.45}
+.vsvg .rl{fill:none;stroke:rgba(236,227,210,.45);stroke-width:.55}
+.vsvg .aw{fill:#0d171c;stroke:rgba(236,227,210,.35);stroke-width:.5}
+.vsvg .mn{fill:#101a20;stroke:rgba(236,227,210,.42);stroke-width:.55}
+.vsvg .mu{stroke:rgba(236,227,210,.2);stroke-width:.35}
+.vsvg .fr{stroke:rgba(236,227,210,.5);stroke-width:.7}
+.vsvg .dk{fill:#0d171c;stroke:rgba(236,227,210,.25);stroke-width:.4}
+.vsvg .bd{fill:#22343c;stroke:rgba(236,227,210,.3);stroke-width:.4}
+.vsvg .mendR{fill:url(#mslR);stroke:none}
+.vsvg .mendL{fill:url(#mslL);stroke:none}
+.vsvg .hip{fill:none;stroke:rgba(236,227,210,.3);stroke-width:.5}
+.vsvg .kerb{fill:#0a1216;stroke:rgba(236,227,210,.4);stroke-width:.45}
+.vsvg .brk{stroke:rgba(236,227,210,.12);stroke-width:.4}
+.vsvg .msh{fill:none;stroke:rgba(236,227,210,.28);stroke-width:.45}
+.vsvg .cap{fill:#2a3c44;stroke:rgba(236,227,210,.45);stroke-width:.45}
+.vsvg .dfr{fill:none;stroke:rgba(236,227,210,.42);stroke-width:.55}
+.vsvg .rs{stroke:rgba(236,227,210,.08);stroke-width:.4}
+.vsvg .mf{stroke:rgba(13,23,28,.9);stroke-width:.6}
+.vsvg .bu{fill:#2c4a34}
+.vsvg .bu2{fill:#3d6546}
+.vsvg .gb{fill:rgba(170,205,215,.10);stroke:rgba(236,227,210,.35);stroke-width:.4}
+.vsvg .fl.on .mu{stroke:rgba(60,40,10,.45)}
+.vsvg .fl.on .fr{stroke:#f0d9ab}
+.vsvg .fl.on .dk,.vsvg .fl.on .bd{fill:rgba(120,90,40,.55)}
+.vsvg .grd{stroke:rgba(210,169,101,.6);stroke-width:1}
+.vsvg .fl{cursor:pointer;outline:none}
+.vsvg .fl .hit{fill:transparent}
+.vsvg .fl .gl{transition:fill .3s,stroke .3s}
+.vsvg .fl .st,.vsvg .fl .st2{transition:fill .3s}
+.vsvg .fl:hover .gl,.vsvg .fl:focus-visible .gl{fill:rgba(236,227,210,.26)}
+.vsvg .fl:hover .st,.vsvg .fl:hover .st2{fill:#21343d}
+.vsvg .fl.on .gl{fill:rgba(231,194,127,.9);stroke:#f0d9ab}
+.vsvg .fl.on .st,.vsvg .fl.on .st2{fill:rgba(210,169,101,.28);stroke:rgba(231,194,127,.8)}
+.vsvg .fl.on .rl{stroke:#f3e1bd}
+.vsvg .fl.soon .gl{fill:rgba(236,227,210,.03);stroke-dasharray:1.6 1.2}
+.vsvg .fl text{font-family:var(--f-body);font-size:9.5px;letter-spacing:.06em;fill:var(--stone-dim)}
+.vsvg .fl text.free{fill:#7fd3a0}
+.vsvg .fl.on text.n{fill:var(--gilt);font-weight:600}
+.vsvg .fl.soon text.free{display:none}
+.vsvg .soonbg{fill:rgba(10,18,22,.88);stroke:rgba(236,227,210,.35);stroke-width:.5}
+.vsvg .fl text.soonn{font-size:7.5px;letter-spacing:.22em;fill:rgba(236,227,210,.85);font-weight:500}
+.elev.vsv.lit .vsvg .fl .gl{animation:vsvOn .5s ease both;animation-delay:calc(var(--fi,0)*70ms)}
+@keyframes vsvOn{0%{fill:rgba(236,227,210,.02)}60%{fill:rgba(236,227,210,.28)}}
+.vcap{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-top:12px;text-align:center}
+@media (max-width:900px){
+  .board.vsv{grid-template-columns:170px minmax(0,1fr)}
+  .vsvg .fl text{font-size:11px}
+}
+</style>
+<script id="elev-svg-js">
+// TEST: the building drawn as a vector elevation that follows the real facade.
+// Taken from the renders (front, side and street views): 6 bays across the short facade –
+// a wide loggia bay at each corner and four narrow windows between them – a two-storey podium
+// (shop-front ground floor, then awnings and balconies), eight typical floors, a terrace floor
+// above the main cornice and a slate mansard with glass dormers on top.
+(function(){
+  const host=document.getElementById("elev");if(!host||typeof setFloor!=="function")return;
+  const NS="http://www.w3.org/2000/svg";
+  const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e;};
+  // metres -> svg units
+  const S=8.4, SY=1.32, L0=30, T0=8;          // SY: taller, more slender building
+  const W=22, OV=0.8, PW=W+2*OV;               // body width, podium overhang each side
+  const FH={1:4.6,2:4.0,11:3.6,12:3.9};const fh=f=>FH[f]||3.3;
+  const H=[1,2,3,4,5,6,7,8,9,10,11,12].reduce((a,f)=>a+fh(f),0);
+  const X=m=>L0+(m+OV)*S, Y=m=>T0+(H-m)*S*SY;     // x from the body's left edge, y up from the ground
+  const VW=L0+PW*S+44, VH=T0+H*S*SY+14;
+  const svg=E("svg",{class:"vsvg",viewBox:`0 0 ${VW.toFixed(1)} ${VH.toFixed(1)}`,role:"listbox","aria-label":"Mərtəbələr"});
+  { const defs=E("defs",{},svg);
+    const gr=(id,x1,x2,c1,o1,c2,o2)=>{const lg=E("linearGradient",{id,x1,y1:"0",x2,y2:"0"},defs);
+      E("stop",{offset:"0","stop-color":c1,"stop-opacity":o1},lg);E("stop",{offset:"1","stop-color":c2,"stop-opacity":o2},lg);};
+    gr("mslR","0","1","#18252c",1,"#24353d",1);      // right end face: catches the light toward its outer edge
+    gr("mslL","0","1","#0c151a",1,"#121d23",1); }   // left end face: in shade
+  const soonList=(typeof NOT_ON_SALE!=="undefined")?NOT_ON_SALE:[];
+  let y0=0;const base={};for(let f=1;f<=12;f++){base[f]=y0;y0+=fh(f);}
+  const R=(g,c,x,y,w,h)=>E("rect",{class:c,x:X(x),y:Y(y+h),width:w*S,height:h*S*SY},g);
+  const Ln=(g,c,x1,y1,x2,y2)=>E("line",{class:c,x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2)},g);
+  // a glazed opening with mullions and a transom
+  const win=(g,x,y,w,h,m)=>{R(g,"gl",x,y,w,h);for(let i=1;i<m;i++)Ln(g,"mu",x+w*i/m,y,x+w*i/m,y+h);Ln(g,"mu",x,y+h*0.74,x+w,y+h*0.74);};
+  const rail=(g,x,y,w,h)=>{Ln(g,"rl",x,y+h,x+w,y+h);Ln(g,"rl",x,y+0.08,x+w,y+0.08);const n=Math.max(4,Math.round(w/0.28));for(let i=1;i<n;i++)Ln(g,"rl",x+w*i/n,y+0.08,x+w*i/n,y+h);};
+  // body bays: wide loggia bay at each end, four narrow bays between (as in the renders)
+  const CPB=1.0, GAP=0.88, BW=3.8, NW=2.0;
+  const BAYS=[];{let x=CPB;[["B",BW],["n",NW],["n",NW],["n",NW],["n",NW],["B",BW]].forEach(([t,w],i)=>{BAYS.push([t,x,w]);x+=w+GAP;});}
+  // podium: four large openings
+  const PB=[];{const pw=4.3,pg=(PW-4*pw)/5;for(let i=0;i<4;i++)PB.push([-OV+pg+i*(pw+pg),pw]);}
+  const PAIR={3:"lo",4:"hi",5:"lo",6:"hi",7:"lo",8:"hi",9:"lo",10:"hi",1:"lo",2:"hi"};
+  for(let f=12;f>=1;f--){
+    const soon=soonList.includes(f), y=base[f], h=fh(f);
+    const g=E("g",{class:"fl"+(soon?" soon":""),"data-f":f,tabindex:0,role:"option","aria-label":`Mərtəbə ${f}`+(soon?" (tezliklə satışda)":"")},svg);
+    g.style.setProperty("--fi",f-1);
+    if(f===12){
+      // slate mansard: short upright ends that curve softly into steep slopes, a thin roof cap,
+      // dormers with fine frames - two wide 3x2 in the middle, a single one at each end
+      // slate mansard as in the renders and the sales-office model: it sits on a slim dark kerb that projects a little,
+      // the lower half rises straight up, the upper half turns into a steep (~60°) slope, the top is flat.
+      const kb=0.32, a0=2.5, a1=3.5, yk=y+kb, yv=yk+(h-kb)*0.5, rr=0.22;
+      R(g,"kerb",a0-0.3,y,W-2*a0+0.6,kb);                                   // projecting kerb under the mansard
+      Ln(g,"rl",a0-0.3,yk,W-a0+0.3,yk);
+      const prof=`M${X(a0)} ${Y(yk)} L${X(a0)} ${Y(yv-rr)} Q${X(a0)} ${Y(yv)} ${X(a0+0.1)} ${Y(yv+0.18)} L${X(a1-0.04)} ${Y(y+h-0.06)} Q${X(a1)} ${Y(y+h)} ${X(a1+0.12)} ${Y(y+h)} `+
+                 `L${X(W-a1-0.12)} ${Y(y+h)} Q${X(W-a1)} ${Y(y+h)} ${X(W-a1+0.04)} ${Y(y+h-0.06)} L${X(W-a0-0.1)} ${Y(yv+0.18)} Q${X(W-a0)} ${Y(yv)} ${X(W-a0)} ${Y(yv-rr)} L${X(W-a0)} ${Y(yk)} Z`;
+      E("path",{class:"mn",d:prof},g);
+      // depth: the sloped corner faces (left in shade, right catching light) and the rounded vertical corners
+      E("path",{class:"mendL",d:`M${X(a0+0.1)} ${Y(yv+0.18)} L${X(a1-0.04)} ${Y(y+h-0.06)} L${X(a1+0.32)} ${Y(y+h)} L${X(a0+0.55)} ${Y(yv)} Z`},g);
+      E("path",{class:"mendR",d:`M${X(W-a0-0.1)} ${Y(yv+0.18)} L${X(W-a1+0.04)} ${Y(y+h-0.06)} L${X(W-a1-0.32)} ${Y(y+h)} L${X(W-a0-0.55)} ${Y(yv)} Z`},g);
+      Ln(g,"hip",a1+0.32,y+h,a0+0.55,yv);Ln(g,"hip",W-a1-0.32,y+h,W-a0-0.55,yv);
+      Ln(g,"hip",a0+0.55,yv,a0+0.55,yk);Ln(g,"hip",W-a0-0.55,yv,W-a0-0.55,yk);        // rounded corner turning away
+      E("path",{class:"msh",d:`M${X(W-a0-0.08)} ${Y(yv+0.1)} L${X(W-a1+0.02)} ${Y(y+h-0.12)}`},g);
+      R(g,"cap",a1-0.05,y+h-0.02,W-2*a1+0.1,0.12);                                                         // roof cap
+      const dorm=(x,w,cols)=>{const yb=yk+0.15,yt=y+h-0.6;
+        R(g,"gl",x,yb,w,yt-yb);
+        E("rect",{class:"dfr",x:X(x),y:Y(yt),width:w*S,height:(yt-yb)*S*SY},g);
+        for(let i=1;i<cols;i++)Ln(g,"mf",x+w*i/cols,yb,x+w*i/cols,yt);
+        Ln(g,"mf",x,yb+(yt-yb)*0.52,x+w,yb+(yt-yb)*0.52);
+        Ln(g,"rl",x-0.08,yb-0.04,x+w+0.08,yb-0.04);};
+      dorm(4.3,1.15,1);dorm(5.95,4.8,3);dorm(11.25,4.8,3);dorm(16.55,1.15,1);
+    }else if(f===11){
+      // terrace floor: stone, set back a little; low windows with a tall plain band above; a moulded cornice on top
+      const ins=1.2, deck=0.22;
+      R(g,"dk",-0.2,y,W+0.4,deck);                                   // slim deck edge on the main cornice
+      R(g,"st",ins,y+deck,W-2*ins,h-deck);
+      for(let r=1;r<4;r++)Ln(g,"rs",ins,y+h-0.6-r*0.42,W-ins,y+h-0.6-r*0.42);   // fine stone courses above the windows
+      // moulded cornice: thin fillet, band, thin cap
+      Ln(g,"rl",ins-0.05,y+h-0.62,W-ins+0.05,y+h-0.62);
+      R(g,"st2",ins-0.15,y+h-0.58,W-2*ins+0.3,0.3);
+      R(g,"cap",ins-0.25,y+h-0.28,W-2*ins+0.5,0.1);
+      R(g,"dk",2.3,y+h-0.18,W-4.6,0.18);                            // ledge under the mansard
+      const wy=y+deck+0.1, wh=2.05;
+      [[2.1,0.65,1],[3.1,1.25,2],[6.2,1.4,2],[8.95,1.15,2],[11.3,1.35,2],[13.8,1.5,2],[16.55,1.4,2],[19.1,0.75,1]].forEach(([x,w,m])=>{
+        win(g,x,wy,w,wh,m);E("rect",{class:"dfr",x:X(x),y:Y(wy+wh),width:w*S,height:wh*S*SY},g);
+        Ln(g,"rl",x-0.1,wy+wh+0.12,x+w+0.1,wy+wh+0.12);});            // slim lintel line
+      // greenery (as before): soft round shrubs on the corners and between the windows
+      const bush=(cx,sz)=>{const bb=[[0,0.45,0.55],[-0.45,0.35,0.42],[0.45,0.35,0.42],[-0.2,0.8,0.42],[0.25,0.78,0.38]];
+        bb.forEach(([dx,dy,r],i)=>E("circle",{class:i<3?"bu":"bu2",cx:X(cx+dx*sz),cy:Y(y+0.75+dy*sz),r:r*sz*S},g));};
+      bush(1.9,0.7);bush(W-1.9,0.7);
+      bush(0.35,1.25);bush(W-0.35,1.1);bush(5.3,0.8);bush(10.7,0.95);bush(15.9,0.75);
+      // glass balustrade in front: fine top rail and slim posts
+      R(g,"gb",-0.1,y+deck,W+0.2,0.8);Ln(g,"rl",-0.1,y+deck+0.8,W+0.1,y+deck+0.8);
+      for(let i=0;i<=11;i++){const x=-0.1+(W+0.2)*i/11;Ln(g,"mu",x,y+deck,x,y+deck+0.8);}
+    }else if(f<=2){                               // podium, wider than the tower: two floors in one tall frame
+      R(g,"st2",-OV,y,PW,h);
+      for(const [x,w] of PB){
+        if(f===1){win(g,x+0.25,y+0.35,w-0.5,h-0.6,3);Ln(g,"fr",x,y,x,y+h);Ln(g,"fr",x+w,y,x+w,y+h);Ln(g,"fr",x,y,x+w,y);}
+        else{R(g,"dk",x+0.15,y,w-0.3,0.75);win(g,x+0.25,y+0.85,w-0.5,h-1.25,3);Ln(g,"fr",x,y,x,y+h-0.3);Ln(g,"fr",x+w,y,x+w,y+h-0.3);Ln(g,"fr",x,y+h-0.3,x+w,y+h-0.3);}
+      }
+      if(f===2){R(g,"st2",-OV-0.45,y+h-0.05,PW+0.9,0.55);}   // podium cornice
+      else Ln(g,"rl",-OV,y+0.05,W+OV,y+0.05);
+    }else{                                        // tower floors 3-10: two floors share one tall frame
+      R(g,"st",0,y,W,h);
+      const hi=PAIR[f]==="hi";
+      for(const [t,x,w] of BAYS){
+        if(hi){ // upper half: sill panel / balcony at the bottom, window above, frame top
+          if(t==="B"){R(g,"dk",x+0.12,y-0.05,w-0.24,0.95);rail(g,x+0.2,y,w-0.4,0.9);win(g,x+0.2,y+1.0,w-0.4,h-1.4,3);}
+          else{R(g,"dk",x+0.12,y-0.05,w-0.24,0.7);win(g,x+0.2,y+0.75,w-0.4,h-1.15,2);}
+          Ln(g,"fr",x,y,x,y+h-0.3);Ln(g,"fr",x+w,y,x+w,y+h-0.3);Ln(g,"fr",x,y+h-0.3,x+w,y+h-0.3);
+        }else{  // lower half: window, frame bottom
+          win(g,x+0.2,y+0.45,w-0.4,h-0.4,t==="B"?3:2);
+          Ln(g,"fr",x,y+0.3,x,y+h);Ln(g,"fr",x+w,y+0.3,x+w,y+h);Ln(g,"fr",x,y+0.3,x+w,y+0.3);
+        }
+      }
+      if(!hi) R(g,"bd",0,y-0.05,W,0.3);           // stone band between the tall frames
+      if(f===10){ Ln(g,"rl",-0.05,y+h-0.08,W+0.05,y+h-0.08);R(g,"st2",-0.3,y+h-0.04,W+0.6,0.28);R(g,"cap",-0.4,y+h+0.24,W+0.8,0.12);}   // moulded main cornice under the terrace floor
+    }
+    E("rect",{class:"hit",x:2,y:Y(y+h),width:VW-4,height:h*S*SY},g);
+    const ty=Y(y+h/2)+3.5;
+    const tn=E("text",{x:L0-10,y:ty,"text-anchor":"end",class:"n"},g);tn.textContent=String(f).padStart(2,"0");
+    E("text",{x:X(W+OV)+9,y:ty,class:"free","data-free":f},g);
+    if(soon){                                     // "coming soon" sits on the floor itself, as on the live site
+      const cx=X(W/2), cy=Y(y+h/2);
+      E("rect",{class:"soonbg",x:cx-34,y:cy-8,width:68,height:16,rx:2},g);
+      const ts=E("text",{x:cx,y:cy+3,"text-anchor":"middle",class:"soonn"},g);ts.textContent="TEZLİKLƏ";}
+    g.addEventListener("click",()=>setFloor(f));
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setFloor(f);}});
+  }
+  E("line",{class:"grd",x1:6,y1:Y(0)+1,x2:VW-6,y2:Y(0)+1},svg);
+  const cap=document.createElement("div");cap.className="vcap";cap.textContent="Yaşıl rəqəm: satışda olan mənzil sayı";
+  host.classList.add("vsv");const bd=host.closest(".board");if(bd)bd.classList.add("vsv");
+  host.prepend(svg);svg.after(cap);
+  const on=document.querySelector("#elev svg:not(.vsvg) .fl.on");
+  const cf=on?+on.dataset.f:(typeof cur!=="undefined"?cur:5);
+  svg.querySelectorAll(".fl").forEach(g=>{const o=+g.dataset.f===cf;g.classList.toggle("on",o);g.setAttribute("aria-selected",o);});
+  if(typeof refreshCounts==="function")refreshCounts();
+})();
+</script>
 </body>
 </html>
