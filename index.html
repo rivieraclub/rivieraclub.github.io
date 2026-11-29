@@ -597,7 +597,13 @@ function buildLegend(){
     if(!cnt[r]) return;
     const b = el("button",{"aria-pressed":active[r]?"true":"false"});
     b.innerHTML = `<i style="background:${TCOL[r]}"></i>${roomTxt(r)} <b>${cnt[r]}</b>`;
-    b.onclick = ()=>{ active[r]=!active[r]; if(!Object.values(active).some(Boolean)) active={1:true,2:true,3:true,4:true}; buildLegend(); applyFilter(); };
+    b.onclick = ()=>{
+      // first tap on a type shows only that type; more taps add or remove types; when none is left, all come back
+      const all=[1,2,3,4].filter(k=>cnt[k]).every(k=>active[k]);
+      if(all){ active={1:false,2:false,3:false,4:false}; active[r]=true; }
+      else active[r]=!active[r];
+      if(![1,2,3,4].some(k=>cnt[k]&&active[k])) active={1:true,2:true,3:true,4:true};
+      buildLegend(); applyFilter(); };
     lg.append(b);
   });
   const of = el("button",{class:"onlyfree","aria-pressed":onlyFree?"true":"false"}); of.textContent = "Yalnız satışda olanlar";
