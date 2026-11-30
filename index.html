@@ -374,6 +374,34 @@ body:not(.edmode) .u.sold{cursor:default}
 .blocks button:not([aria-selected="true"]):hover{color:var(--stone-dim)}
 </style>
 
+<style id="hero-seam-css">
+/* hero sits above the sunset band; only its picture fades out from below in a soft dome,
+   so while scrolling the evening sky rises over the sea through a drifting mist; texts stay crisp */
+.hero{z-index:3;background:transparent!important}
+.hero{--seamF:120px;--mist:.2}
+@media (min-width:901px){.hero{--seamF:170px}}
+html body .hero .hero-pin>:not(.hero-in):not(.hero-mist):not(.hero-dusk),html body .hero .hero-pin::before,html body .hero::before{
+  -webkit-mask-image:radial-gradient(ellipse 72% var(--seamF) at 50% 100%,transparent 0,transparent 38%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.3) 64%,rgba(0,0,0,.62) 78%,rgba(0,0,0,.88) 90%,#000 100%),linear-gradient(0deg,transparent 0,transparent calc(var(--seamF) * .12),#000 calc(var(--seamF) * .55))!important;
+  mask-image:radial-gradient(ellipse 72% var(--seamF) at 50% 100%,transparent 0,transparent 38%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.3) 64%,rgba(0,0,0,.62) 78%,rgba(0,0,0,.88) 90%,#000 100%),linear-gradient(0deg,transparent 0,transparent calc(var(--seamF) * .12),#000 calc(var(--seamF) * .55))!important;
+  -webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-composite:source-in!important;mask-composite:intersect!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;-webkit-mask-position:0 0!important;mask-position:0 0!important}
+/* the mist: a slow, drifting veil along the edge where the sea turns into sky */
+.hero-mist{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:calc(var(--mist) * .55);
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22420%22%3E%3Cfilter id=%22f%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.0022 0.008%22 numOctaves=%223%22 seed=%2211%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 0.80  0 0 0 0 0.70  0 0 0 0 0.66  0 0 0 1.1 -0.42%22/%3E%3CfeGaussianBlur stdDeviation=%226%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url%28%23f%29%22/%3E%3C/svg%3E") 0 100%/1400px 480px repeat-x,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22420%22%3E%3Cfilter id=%22f%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.0022 0.008%22 numOctaves=%223%22 seed=%2211%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 0.80  0 0 0 0 0.70  0 0 0 0 0.66  0 0 0 1.1 -0.42%22/%3E%3CfeGaussianBlur stdDeviation=%226%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url%28%23f%29%22/%3E%3C/svg%3E") 600px 100%/2000px 640px repeat-x;mix-blend-mode:screen;
+  -webkit-mask-image:radial-gradient(ellipse 80% calc(var(--seamF) * 1.15) at 50% 100%,transparent 0,transparent 22%,rgba(0,0,0,.55) 48%,#000 66%,rgba(0,0,0,.6) 84%,transparent 100%),linear-gradient(0deg,transparent 0,transparent calc(var(--seamF) * .12),#000 calc(var(--seamF) * .55));-webkit-mask-composite:source-in;
+  mask-image:radial-gradient(ellipse 80% calc(var(--seamF) * 1.15) at 50% 100%,transparent 0,transparent 22%,rgba(0,0,0,.55) 48%,#000 66%,rgba(0,0,0,.6) 84%,transparent 100%),linear-gradient(0deg,transparent 0,transparent calc(var(--seamF) * .12),#000 calc(var(--seamF) * .55));mask-composite:intersect;
+  animation:mistDrift 60s linear infinite}
+@keyframes mistDrift{to{background-position:1200px 100%,-1100px 100%}}
+@media (prefers-reduced-motion:reduce){.hero-mist{animation:none}}
+/* while the hero card fades out on scroll its glass blur is switched off, so no ghost boxes linger */
+.hero-in .sub.nofrost,.hero-in .dn.nofrost{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;visibility:hidden}
+
+/* dusk veil: before the sea disappears it first darkens and cools toward the evening sky's own colour,
+   so the two meet in one tone (no grey wash, no colour patches) */
+.hero-dusk{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--dusk,0);
+  background:linear-gradient(180deg,#27303f 0%,#1c2638 45%,#182235 100%);
+  -webkit-mask-image:radial-gradient(ellipse 85% calc(var(--seamF) * 1.7) at 50% 100%,#000 0,#000 45%,rgba(0,0,0,.75) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.12) 90%,transparent 100%),linear-gradient(0deg,transparent 0,transparent calc(var(--seamF) * .12),#000 calc(var(--seamF) * .55));-webkit-mask-composite:source-in;
+  mask-image:radial-gradient(ellipse 85% calc(var(--seamF) * 1.7) at 50% 100%,#000 0,#000 45%,rgba(0,0,0,.75) 62%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.12) 90%,transparent 100%),linear-gradient(0deg,transparent 0,transparent calc(var(--seamF) * .12),#000 calc(var(--seamF) * .55));mask-composite:intersect}
+</style>
 </head>
 <body>
 <div id="page-head" hidden></div>
@@ -1038,7 +1066,7 @@ canEdit=true; document.body.classList.add("can-edit");
 fetch(`state.json?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.units) return; STATE.units=j.units; STATE.pricing=j.pricing||{}; STATE.updated=j.updated; rerender(); refreshCounts(); }).catch(()=>{});
 </script>
 
-<script>window.__hzSunTop=w=>w?190:150;</script>
+<script>window.__hzSunTop=w=>{const h=document.querySelector(".hero");return Math.round((h&&h.offsetHeight)||innerHeight);};</script>
 <script>window.__heroMobZoom=1.45;</script><style id="i18n-css">
 .langsw{display:inline-flex;border:1px solid rgba(236,227,210,.35);border-radius:999px;overflow:hidden;margin-right:10px}
 .langsw button{background:transparent;border:0;color:var(--stone-dim);font:500 .7rem/1 var(--f-body);letter-spacing:.14em;padding:.62em .8em;cursor:pointer;transition:background .2s,color .2s}
@@ -2019,9 +2047,9 @@ void main(){
   col+=(h1(fc+fract(TM))-.5)*.012;
   float a=1.;
   if(EXT>0.){ a=clamp(fc.y/ex,0.,1.); if(MODE>.5){ a=a*a*(3.-2.*a); } else {
-    // day: the edge toward the sea above is soft and wavy (drifts slowly), never a straight line
-    float wv=(fbm(vec2(fc.x/(170.*DP),TM*.04))-.5)*.6+sin(fc.x/(240.*DP)+TM*.12)*.1+sin(fc.x/(97.*DP)-TM*.09)*.05;
-    a=clamp((fc.y/ex-.12)/.88+wv,0.,1.); a=a*a*a*(a*(a*6.-15.)+10.); a*=a; } }
+    // day: the band lies under the hero; the hero's picture fades out along a wavy edge above it,
+    // so the sky here is solid (only a faint fade at the very top as a safety edge)
+    a=smoothstep(0.,.12,fc.y/ex); } }
   if(EXB>0.){ float bb=smoothstep(0.,eb,R.y-fc.y); a*=bb*bb*(3.-2.*bb); }
   gl_FragColor=vec4(col*a,a);
 }`;
@@ -2743,6 +2771,19 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
   svg.querySelectorAll(".fl").forEach(g=>{const o=+g.dataset.f===cf;g.classList.toggle("on",o);g.setAttribute("aria-selected",o);});
   if(typeof refreshCounts==="function")refreshCounts();
 })();
+</script>
+<script>
+(function(){const els=[...document.querySelectorAll(".hero-in .sub,.hero-in .dn")];if(!els.length)return;let q=0;
+ const chk=()=>{q=0;els.forEach(e=>e.classList.toggle("nofrost",parseFloat(getComputedStyle(e).opacity)<.5));};
+ addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(chk);},{passive:true});setTimeout(chk,600);})();
+</script>
+<script>
+// scrolling down, the sky below slowly rises over the sea: the hero picture's soft wavy fade grows upward with the scroll
+(function(){const h=document.querySelector(".hero");if(!h)return;let q=0;const pin=h.querySelector(".hero-pin");if(pin&&!pin.querySelector(".hero-mist")){const d=document.createElement("div");d.className="hero-dusk";d.setAttribute("aria-hidden","true");pin.append(d);const m=document.createElement("div");m.className="hero-mist";m.setAttribute("aria-hidden","true");pin.append(m);}
+ const run=()=>{q=0;const H=h.offsetHeight||innerHeight,wide=innerWidth>900,base=wide?170:120;
+  let k=Math.min(1,Math.max(0,scrollY/(H*.75)));k=k*k*(3-2*k);
+  h.style.setProperty("--seamF",Math.round(base+k*(H*1.05-base))+"px");h.style.setProperty("--dusk",(Math.min(1,k*1.6)*.92).toFixed(3));h.style.setProperty("--mist",(.22+.6*Math.sin(Math.PI*Math.min(1,k*1.15))).toFixed(3));};
+ addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(run);},{passive:true});addEventListener("resize",run);run();})();
 </script>
 </body>
 </html>
