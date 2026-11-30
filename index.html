@@ -2107,7 +2107,7 @@ document.querySelector("#strip")?.addEventListener("scroll",()=>requestAnimation
     for(const c of [gc,bc]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
     bx.setTransform(dpr,0,0,dpr,0,0);
     const mob=W/H<0.9; s=Math.max(W*(mob?(window.__heroMobZoom||1.75):1)/IW,H/IH);
-    ox=(W-IW*s)*(mob?.58:.5); oy=H*(mob?.56:.72)-HZ*s; oy=Math.min(0,Math.max(H-IH*s,oy)); hy=oy+HZ*s; sb=Math.min(hy,oy+(TOPB-25)*s);
+    ox=(W-IW*s)*(mob?.58:.5); oy=H*(mob?.56:(H>=800?.76:.72))-HZ*s; oy=Math.min(0,Math.max(H-IH*s,oy)); hy=oy+HZ*s; sb=Math.min(hy,oy+(TOPB-25)*s);
     window.__heroGeo={ox,oy,s,W,H,IW,IH,HZ};try{dispatchEvent(new Event("herogeo"));}catch(e){}
     if(gl)gl.viewport(0,0,gc.width,gc.height);}
   const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
@@ -2437,9 +2437,9 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
     const cs=getComputedStyle(h1),fam=cs.fontFamily||"serif",txt=(h1.textContent||"RIVIERA").trim()||"RIVIERA";
     const ms=document.createElement("span");ms.textContent=txt;ms.style.cssText=`position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-family:${fam};font-weight:${cs.fontWeight};font-size:100px;letter-spacing:.06em;padding-left:.06em`;
     document.body.append(ms);const w100=ms.getBoundingClientRect().width;ms.remove();
-    const want=W*(W<700?0.84:0.8);let fs=want/w100*100;
-    fs=Math.min(fs,(sc.BASE-560)*g.s*1.6,H*0.42);h1.style.setProperty("--fs",fs.toFixed(1)+"px");
-    h1.style.top="auto";const bs=W<700?sc.MB:sc.BASE;h1.style.bottom=((H-(g.oy+bs*g.s))/H*100)+"%";}
+    const want=W*(W<700?0.84:0.72);let fs=want/w100*100;
+    fs=W<700?Math.min(fs,(sc.BASE-560)*g.s*1.6,H*0.42):Math.min(fs,((g.oy+sc.MB*g.s)-Math.max(H*0.23,170))/0.8);h1.style.setProperty("--fs",fs.toFixed(1)+"px");
+    h1.style.top="auto";const bs=sc.MB;h1.style.bottom=((H-(g.oy+bs*g.s))/H*100)+"%";}
   const pin=hero.querySelector(".hero-pin")||hero;const vg=document.createElement("div");vg.className="vign";pin.append(vg);
   const sg=document.createElement("div");sg.className="sunglow";pin.append(sg);
   function sun(){const g=window.__heroGeo;if(!g)return;const hr=host.getBoundingClientRect(),pr=pin.getBoundingClientRect();
@@ -2449,7 +2449,7 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
   // the word appears behind the buildings and rises to its place in one continuous move. Runs on the compositor
   // (Web Animations: translate + opacity only), so the glide stays smooth while the page is still loading.
   const D=3800,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const off=()=>{const g=window.__heroGeo;if(!g)return 0;const fs=parseFloat(h1.style.getPropertyValue("--fs"))||0;return ((g.W<700?sc.OMB-sc.MB:sc.OB-sc.BASE))*g.s+fs*(g.W<700?0.62:0.3);};
+  const off=()=>{const g=window.__heroGeo;if(!g)return 0;const fs=parseFloat(h1.style.getPropertyValue("--fs"))||0;return ((sc.OMB-sc.MB))*g.s+fs*(g.W<700?0.62:0.3);};
   if(RM||!h1.animate){h1.style.setProperty("--op",".68");}else{
   let go=false;
   const run=()=>{if(go)return;go=true;const o=off(),N=48,kf=[];
