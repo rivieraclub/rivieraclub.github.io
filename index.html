@@ -2824,5 +2824,126 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
   addEventListener("pagehide",visit);
 })();
 </script>
+<style id="reorder-css">
+/* telefonda həmişə görünən "Mənzil seç" düyməsi */
+.qpick{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,140%);opacity:0;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s ease;pointer-events:none;
+  display:inline-flex;align-items:center;gap:.6em;padding:.95em 1.7em;border-radius:999px;border:1px solid rgba(255,236,200,.55);
+  background:linear-gradient(180deg,#e6c58a,#c9a15e);color:#14110c;font:600 .78rem/1 var(--f-ui,system-ui,sans-serif);letter-spacing:.16em;text-transform:uppercase;
+  box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 6px rgba(201,161,94,.12);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.qpick svg{width:15px;height:15px}
+.qpick.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+@media (min-width:900px){.qpick{display:none}}
+@media (prefers-reduced-motion:reduce){.qpick{transition:opacity .2s}}
+
+/* the section just above the night band stays above it: its picture melts into the starry sky, its caption stays crisp */
+.to-night{z-index:3}
+/* the apartment picker stays above the moon band: the starry sky rises behind its last rows, the cards stay crisp */
+#explore{position:relative;z-index:3!important}
+
+
+.to-night>img,.to-night::before{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 38%,rgba(0,0,0,.55) 68%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 38%,rgba(0,0,0,.55) 68%,transparent 100%)}
+</style>
+<script id="reorder-js">
+// Mənzil seçimi və ödəniş kalkulyatoru qalereyadan dərhal sonraya keçirilir; telefonda aşağıda "Mənzil seç" düyməsi.
+(function(){
+  const run=()=>{
+    const g=document.getElementById("gallery"),ex=document.getElementById("explore"),px=document.getElementById("odenis");
+    if(g&&ex&&g.nextElementSibling!==ex){g.after(ex);if(px)ex.after(px);
+      // "Haqqında" ödənişdən sonra gəlir ki, sonu axşam zolağının altında qalıb qaralmasın
+      const ab=document.getElementById("about");if(ab)(px||ex).after(ab);}
+    // "Sakit axşamlar" (ay) zolağı mənzil seçimi ilə ödəniş arasına
+    const nb=document.querySelector(".hz.night");if(nb&&ex&&ex.nextElementSibling!==nb)ex.after(nb);
+    // menyu ardıcıllığı da eyni olsun: Layihə · Mənzil seçimi · Ödəniş · Haqqında · Əlaqə
+    document.querySelectorAll(".nav nav, .mnav nav, .mnav .links").forEach(nv=>{
+      const a=h=>nv.querySelector(`a[href="${h}"]`);const ab=a("#about"),e=a("#explore"),o=a("#odenis"),gl=a("#gallery");
+      if(e&&gl)gl.after(e);if(o&&e)e.after(o);if(ab&&(o||e))(o||e).after(ab);});
+  };
+  if(document.readyState==="complete")setTimeout(run,0);else addEventListener("load",()=>setTimeout(run,0));
+  setTimeout(run,1500);
+
+  const night=()=>{const n=document.querySelector(".hz.night");if(!n)return;document.querySelectorAll(".to-night").forEach(e=>e.classList.remove("to-night"));
+    const p=n.previousElementSibling;if(p&&p.classList.contains("bw"))p.classList.add("to-night");};
+  if(document.readyState==="complete")setTimeout(night,50);else addEventListener("load",()=>setTimeout(night,50));setTimeout(night,1600);
+
+  const L=()=>(window.__lang||"az");
+  const txt=()=>({az:"Mənzil seç",ru:"Выбрать квартиру",en:"Choose apartment"}[L()]||"Mənzil seç");
+  const b=document.createElement("a");b.className="qpick";b.href="#explore";b.setAttribute("aria-label",txt());
+  b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M8 15h3M13 15h3"/></svg><span></span>`;
+  const setT=()=>{b.querySelector("span").textContent=txt();b.setAttribute("aria-label",txt());};setT();
+  document.addEventListener("click",e=>{if(e.target.closest("[data-l],.lang button,.lang a"))setTimeout(setT,60);},true);
+  document.body.append(b);
+  const hide=new Set();
+  const ids=["top","explore","odenis","contact"];
+  if(window.IntersectionObserver){
+    const io=new IntersectionObserver(es=>{es.forEach(x=>{x.isIntersecting?hide.add(x.target.id):hide.delete(x.target.id);});upd();},{threshold:.12});
+    const watch=()=>ids.forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el);});
+    if(document.readyState==="complete")watch();else addEventListener("load",watch);
+  }
+  const drawerOpen=()=>!!document.querySelector(".drawer.open,.mnav.open");
+  function upd(){b.classList.toggle("on",hide.size===0&&!drawerOpen());}
+  addEventListener("scroll",()=>{if(drawerOpen())b.classList.remove("on");},{passive:true});
+  b.addEventListener("click",e=>{const ex=document.getElementById("explore");if(!ex)return;e.preventDefault();ex.scrollIntoView({behavior:"smooth",block:"start"});});
+})();
+</script>
+<style id="cine-fog-css">
+/* the terrace picture rises out of a soft, shadowed mist right under the last "Gələcəkdə" lines:
+   no empty strip, no black band, the top of the building is fully in view */
+:root{--pull:min(36svh,320px)}
+@media (min-width:901px){:root{--pull:min(40vh,380px)}}
+#about{position:relative;z-index:2;padding-bottom:clamp(28px,4vw,48px)!important;
+  background:linear-gradient(180deg,var(--ink) 0,#0c161b calc(100% - var(--pull) - 60px),rgba(12,22,27,.55) calc(100% - var(--pull)*.55),rgba(12,22,27,0) 100%)!important}
+.cine{margin-top:calc(-1 * var(--pull))!important}
+.cine img{transform-origin:50% 6%!important;transform:scale(calc(1.12 - var(--p,0)*.12))!important;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) calc(var(--pull)*.3),rgba(0,0,0,.6) calc(var(--pull)*.7),#000 calc(var(--pull)*1.15));
+  mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) calc(var(--pull)*.3),rgba(0,0,0,.6) calc(var(--pull)*.7),#000 calc(var(--pull)*1.15))}
+.cine .pin::after{background:linear-gradient(180deg,rgba(15,26,32,calc(.28 - var(--p,0)*.2)) 0%,rgba(15,26,32,0) 40%,rgba(15,26,32,.05) 55%,rgba(15,26,32,.92) 100%)!important}
+.cine .cfog{position:absolute;left:-10%;right:-10%;top:0;height:calc(var(--pull)*1.5);z-index:-1;pointer-events:none;opacity:calc(.55 - var(--p,0)*.55);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0024 0.009' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.62 0 0 0 0 0.62 0 0 0 1.25 -0.40'/%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 50%/1300px 100% repeat-x;
+  mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 60%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 60%,transparent 100%);
+  animation:cfogDrift 70s linear infinite}
+.cine .cshade{position:absolute;inset:0 0 auto;height:calc(var(--pull)*1.4);z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(12,22,27,.9) 0,rgba(12,22,27,.55) 35%,rgba(12,22,27,.15) 70%,rgba(12,22,27,0) 100%);opacity:calc(1 - var(--p,0))}
+@keyframes cfogDrift{to{background-position:1300px 50%}}
+@media (prefers-reduced-motion:reduce){.cine .cfog{animation:none}}
+.payx{padding-bottom:clamp(36px,5vw,64px)!important}
+#about{padding-top:clamp(48px,7vw,96px)!important}
+</style>
+<script id="cine-fog-js">
+(function(){const add=()=>{const p=document.querySelector(".cine .pin");if(!p||p.querySelector(".cfog"))return;
+  const f=document.createElement("div");f.className="cfog";
+  const im=p.querySelector("img");(im?im.after(f):p.prepend(f));};
+  if(document.readyState==="complete")setTimeout(add,0);else addEventListener("load",()=>setTimeout(add,0));setTimeout(add,1500);})();
+</script>
+<style id="contact-zoom-css">
+/* contact picture: same principle as the "Özəl / Hovuzlar / Dənizin birinci xəttində" pictures — a clean edge,
+   and the view slowly pulls back (zooms out) while scrolling */
+#contact .bg{animation:none!important;transform:scale(calc(1.16 - var(--p,0)*.16))!important;transform-origin:50% 55%;will-change:transform}
+@media (prefers-reduced-motion:reduce){#contact .bg{transform:none!important}}
+/* the site ends with the contact picture: no footer strip below it */
+body>footer,#root>footer,footer{display:none!important}
+/* no dark strip under the picture: the page bottom padding goes inside the contact section */
+:root{padding-bottom:0!important}
+#contact{padding-bottom:calc(clamp(90px,14vw,180px) + env(safe-area-inset-bottom,0px))!important}
+/* phone: at the very end the whole contact screen is in view, logo on top, picture to the bottom */
+@media (max-width:900px){
+ #contact.cx{min-height:100svh;box-sizing:border-box;padding-top:calc(64px + 10px)!important;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important;display:flex;flex-direction:column;justify-content:flex-start}
+ #contact .phone{opacity:1!important;transform:none!important;margin-top:8px!important}
+ #contact .cx-emb{width:46px!important}
+ #contact .cx-tag{margin-top:2px!important}
+ #contact .cx-line{margin-block:14px 16px!important}
+ #contact h2{margin-top:6px!important}
+ #contact .lede{margin-top:10px!important}
+ #contact .row{margin-top:18px!important;gap:10px!important}
+ #contact .cx-big{margin-top:14px!important}
+}
+</style>
+<script id="contact-zoom-js">
+(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;let t=false;
+  const upd=()=>{t=false;const c=document.getElementById("contact");if(!c)return;const vh=innerHeight,r=c.getBoundingClientRect();
+    if(r.bottom<-50||r.top>vh+50)return;const p=Math.min(1,Math.max(0,(vh-r.top)/(vh*.9)));c.style.setProperty("--p",p.toFixed(3));};
+  addEventListener("scroll",()=>{if(!t){t=true;requestAnimationFrame(upd);}},{passive:true});addEventListener("resize",upd);setTimeout(upd,300);})();
+</script>
 </body>
 </html>
