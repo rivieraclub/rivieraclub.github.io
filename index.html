@@ -2945,5 +2945,12 @@ body>footer,#root>footer,footer{display:none!important}
     if(r.bottom<-50||r.top>vh+50)return;const p=Math.min(1,Math.max(0,(vh-r.top)/(vh*.9)));c.style.setProperty("--p",p.toFixed(3));};
   addEventListener("scroll",()=>{if(!t){t=true;requestAnimationFrame(upd);}},{passive:true});addEventListener("resize",upd);setTimeout(upd,300);})();
 </script>
+<script id="floor-jump-js">
+// tapping a floor on the building takes the visitor straight to that floor's apartment plan (like the Harbour site)
+(function(){const go=()=>{const pb=document.getElementById("planbox");if(!pb)return;const r=pb.getBoundingClientRect(),top=64;
+  if(r.top<top||r.top>innerHeight*.45){const y=scrollY+r.top-top-12;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}};
+ document.addEventListener("click",e=>{const fl=e.target.closest("#elev .fl,.chips button");if(!fl)return;
+   if(typeof editMode!=="undefined"&&editMode)return;if(fl.classList.contains("soon"))return;setTimeout(go,120);},false);})();
+</script>
 </body>
 </html>
