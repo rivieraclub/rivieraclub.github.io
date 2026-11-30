@@ -2785,5 +2785,44 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
   h.style.setProperty("--seamF",Math.round(base+k*(H*1.05-base))+"px");h.style.setProperty("--dusk",(Math.min(1,k*1.6)*.92).toFixed(3));h.style.setProperty("--mist",(.22+.6*Math.sin(Math.PI*Math.min(1,k*1.15))).toFixed(3));};
  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(run);},{passive:true});addEventListener("resize",run);run();})();
 </script>
+<script id="tg-track">
+// Telegram bildirişləri: kim nəyə baxdı, WhatsApp/zəng basıldı.
+// Ad, telefon və s. heç bir şəxsi məlumat toplanmır. Admin rejimi və "#notrack" ilə işarələnmiş cihazlar sayılmır.
+(function(){
+  const URL_="https://riviera-tg.nurlan-karimov888.workers.dev";
+  let ls=null;try{ls=window.localStorage;}catch(e){}
+  const get=k=>{try{return ls&&ls.getItem(k);}catch(e){return null}},set=(k,v)=>{try{ls&&(v==null?ls.removeItem(k):ls.setItem(k,v));}catch(e){}};
+  if(/#notrack\b/.test(location.hash))set("riv_notrack","1");
+  if(/#track\b/.test(location.hash))set("riv_notrack",null);
+  if(get("riv_notrack")||navigator.webdriver)return;
+  const off=()=>typeof editMode!=="undefined"&&editMode;          // admin rejimində heç nə göndərilmir
+  const t0=Date.now(),mob=matchMedia("(pointer:coarse)").matches||innerWidth<760;
+  const lang=()=>(window.__lang||document.documentElement.lang||"az").slice(0,2);
+  const back=!!get("riv_seen");set("riv_seen","1");
+  let ref="";try{const q=new URLSearchParams(location.search);ref=q.get("utm_source")||"";
+    if(!ref&&document.referrer){const h=new URL(document.referrer).hostname.replace(/^www\./,"");if(!/rivieraresidence\.az|rivieraclub\.github\.io/.test(h))ref=h;}}catch(e){}
+  const floors=[],units=[],acts=[];let calc=false,acted=false,sent=false;
+  const add=(arr,v)=>{if(v&&!arr.includes(v)&&arr.length<20)arr.push(v);};
+  const post=(o,beacon)=>{if(off())return;o.mob=mob;o.l=lang();const body=JSON.stringify(o);
+    try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(URL_,new Blob([body],{type:"text/plain"}));return;}
+      fetch(URL_,{method:"POST",body,keepalive:true,headers:{"Content-Type":"text/plain"}}).catch(()=>{});}catch(e){}};
+  const B=()=>(typeof blk!=="undefined"?blk:"");const O=f=>{try{return f+(typeof ORD!=="undefined"&&ORD[f]?ORD[f]:"");}catch(e){return f}};
+  // yalnız ziyarətçinin öz seçimləri sayılır (açılışda avtomatik seçilən mərtəbə yox)
+  ["pointerdown","keydown","touchstart"].forEach(t=>addEventListener(t,()=>{acted=true;},{capture:true,passive:true}));
+  if(typeof setFloor==="function"){const _f=setFloor;setFloor=function(f){const r=_f.apply(this,arguments);if(acted&&!off())add(floors,`Riviera ${B()} · ${O(f)}`);return r;};}
+  if(typeof openDrawer==="function"){const _d=openDrawer;openDrawer=function(n){const r=_d.apply(this,arguments);if(acted&&!off()){const c=typeof cur!=="undefined"?cur:"";add(units,`Riviera ${B()} · ${O(c)} mərt. · №${n}`);}return r;};}
+  const unitNow=()=>{try{if(typeof openUnit!=="undefined"&&openUnit)return `Riviera ${B()} · ${O(cur)} mərtəbə · №${openUnit}`;}catch(e){}return "";};
+  document.addEventListener("click",e=>{const a=e.target.closest("a,button");if(!a||off())return;const h=a.getAttribute("href")||"";let k="";
+    if(/wa\.me/.test(h))k=/wa\.me\/\?text/.test(h)?"share":"wa";else if(/^tel:/.test(h))k="call";else if(/instagram\.com/.test(h))k="ig";else if(a.id==="sel-pdf")k="pdf";
+    if(!k)return;add(acts,k);if(k==="wa"||k==="call"||k==="pdf")post({t:"act",a:k,u:unitNow()});},true);
+  const pay=document.getElementById("odenis");
+  if(pay&&window.IntersectionObserver){let tm=0;new IntersectionObserver(es=>{const on=es[0].isIntersecting;clearTimeout(tm);if(on)tm=setTimeout(()=>{calc=true;},2500);},{threshold:.35}).observe(pay);
+    pay.addEventListener("input",()=>{calc=true;},true);}
+  const visit=()=>{if(sent)return;const sec=Math.round((Date.now()-t0)/1000);if(sec<5)return;sent=true;
+    post({t:"visit",sec,ref,back,floors,units,calc,acts},true);};
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")visit();});
+  addEventListener("pagehide",visit);
+})();
+</script>
 </body>
 </html>
