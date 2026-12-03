@@ -3004,5 +3004,37 @@ body>footer,#root>footer,footer{display:none!important}
   if(typeof openDrawer==="function"){const _o=openDrawer;openDrawer=function(){const x=_o.apply(this,arguments);try{paint()}catch(e){}return x;};}
 })();
 </script>
+<style id="hb-css">
+.ab-map .tag.hb{pointer-events:auto;text-decoration:none;cursor:pointer;padding:3px 8px;font-size:.6rem;background:rgba(7,13,24,.88);color:#ece3d2;white-space:nowrap}
+.ab-map .tag.hb:hover{background:#ece3d2;color:#0b1418}
+.ab-map .pin.alt{cursor:pointer}
+@media (max-width:899px){.ab-map .tag.hb .hbx{display:none}}
+.hb-link{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:12px;padding:13px 16px;border:1px solid var(--line);color:inherit;text-decoration:none;font-size:.92rem;transition:border-color .2s,background .2s}
+.hb-link:hover{border-color:var(--gilt);background:rgba(201,161,94,.06)}
+.hb-link b{font-weight:400}
+.hb-link span{color:var(--gilt);letter-spacing:.14em;font-size:.72rem;text-transform:uppercase}
+</style>
+<script id="hb-js">
+// Xəritədə Harbour Residence işarəsi harbourresidence.az saytına keçid olur; xəritənin altında da link
+(function(){
+  const HB="https://harbourresidence.az/";
+  const L=()=>window.__lang||"az",T=(a,r,e)=>L()==="ru"?r:L()==="en"?e:a;
+  function fix(){
+    const fig=document.querySelector(".ab-map");if(!fig)return;
+    const tg=fig.querySelector(".tag.alt");
+    if(tg&&tg.tagName!=="A"){const a=document.createElement("a");a.className=tg.className+" hb";a.style.cssText=tg.style.cssText;
+      a.href=HB;a.target="_blank";a.rel="noopener";a.lang="en";a.innerHTML="HARBOUR<span class=\"hbx\"> RESIDENCE</span> ↗";
+      a.setAttribute("aria-label",T("Harbour Residence saytını aç","Открыть сайт Harbour Residence","Open the Harbour Residence website"));tg.replaceWith(a);}
+    const pn=fig.querySelector(".pin.alt");if(pn&&!pn.dataset.hb){pn.dataset.hb="1";pn.addEventListener("click",()=>window.open(HB,"_blank","noopener"));}
+    const nx=fig.nextElementSibling;
+    if(!nx||!nx.classList.contains("hb-link")){const l=document.createElement("a");l.className="hb-link";l.href=HB;l.target="_blank";l.rel="noopener";
+      l.innerHTML=`<b>${T("Qonşu layihə — Harbour Residence","Соседний проект — Harbour Residence","Neighbouring project — Harbour Residence")}</b><span>harbourresidence.az ↗</span>`;fig.after(l);}
+  }
+  const run=()=>{fix();const ab=document.getElementById("about");
+    if(ab&&!ab.dataset.hbo){ab.dataset.hbo="1";new MutationObserver(()=>{clearTimeout(window.__hbT);window.__hbT=setTimeout(fix,60);}).observe(ab,{childList:true,subtree:true});}};
+  if(document.readyState==="complete")setTimeout(run,0);else addEventListener("load",()=>setTimeout(run,0));
+  setTimeout(run,1500);
+})();
+</script>
 </body>
 </html>
