@@ -2952,5 +2952,57 @@ body>footer,#root>footer,footer{display:none!important}
  document.addEventListener("click",e=>{const fl=e.target.closest("#elev .fl,.chips button");if(!fl)return;
    if(typeof editMode!=="undefined"&&editMode)return;if(fl.classList.contains("soon"))return;setTimeout(go,120);},false);})();
 </script>
+<style id="view-css">
+.specs .vw{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.specs .vw svg{width:26px;height:26px;flex:none;color:var(--gold,#c9a15e);opacity:.9}
+.specs .vw dd{font-size:1.35rem;line-height:1.2}
+</style>
+<script id="view-js">
+// Mənzərə: hər mənzilin pəncərələri hara baxır (satış reyestrindəki "view" sütunundan)
+(function(){
+  const RAW={"1": "101P102P103P104P105S106S107S108M109M110M111M112M113M1142115P116P117P118P119P201P202P203P204P205S206S207S208M209M210M211M212M2132214P215P216P217P218P301P302P303P304P305S306S307S308M309M310M311M312M3132314P315P316P317P318P319P401P402P403P404P405S406S407S408M409M410M411M412M413M4142415P416P417P418P419P420P501P502P503P504P505S506S507S508M509M510M511M512M513M5142515P516P517P518P519P520P601P602P603P604P605S606S607S608M609M610M611M612M613M6142615P616P617P618P619P620P701P702P703P704P705S706S707S708M709M710M711M712M713M7142715P716P717P718P719P720P801P802P803P804P805S806S807S808M809M810M811M812M813M8142815P816P817P818P819P820P901P902P903P904P905S906S907S908M909M910M911M912M913M9142915P916P917P918P919P920P1001P1002P1003P1004P1005S1006S1007S1008M1009M1010M1011M1012M1013M101421015P1016P1017P1018P1019P1020P1101P1102P1103P1104P1105S1106S1107S1108M1109M1110M1111M1112M1113M111421115P1116P1117P1118P1119P1120P1201P1202P1203P1204P1205S1206S1207M1208M1209M1210M1211M1212M1213M12142121521216P1217P1218P1219P1220P", "2": "101M102M103M104M10511061107P108P109P110P111P112P113P1143115M116M117M118M119M201M202M203M204M20512061207P208P209P210P211P212P2133214M215M216M217M218M301M302M303M304M30513061307P308P309P310P311P312P3133314M315M316M317M318M319M401M402M403M404M40514061407P408P409P410P411P412P413P4143415M416M417M418M419M420M501M502M503M504M50515061507P508P509P510P511P512P513P5143515M516M517M518M519M520M601M602M603M604M60516061607P608P609P610P611P612P613P6143615M616M617M618M619M620M701M702M703M704M70517061707P708P709P710P711P712P713P7143715M716M717M718M719M720M801M802M803M804M80518061807P808P809P810P811P812P813P8143815M816M817M818M819M820M901M902M903M904M90519061907P908P909P910P911P912P913P9143915M916M917M918M919M920M1001M1002M1003M1004M10051100611007P1008P1009P1010P1011P1012P1013P101431015M1016M1017M1018M1019M1020M1101M1102M1103M1104M11051110611107P1108P1109P1110P1111P1112P1113P111431115M1116M1117M1118M1119M1120M1201M1202M1203M1204M120611208P1209P1210P1211P1212P1213P12143121531216M1217M1218M1219M1220M", "3": "101P102P103P104P105P1062107M108M109M110M111M112M113M114V115P116P117P118P119P201P202P203P204P205P2062207M208M209M210M211M212M213V214P215P216P217P218P301P302P303P304P305P3062307M308M309M310M311M312M313V314P315P316P317P318P319P401P402P403P404P405P4062407M408M409M410M411M412M413M414V415P416P417P418P419P420P501P502P503P504P505P5062507M508M509M510M511M512M513M514V515P516P517P518P519P520P601P602P603P604P605P6062607M608M609M610M611M612M613M614V615P616P617P618P619P620P701P702P703P704P705P7062707M708M709M710M711M712M713M714V715P716P717P718P719P720P801P802P803P804P805P8062807M808M809M810M811M812M813M814V815P816P817P818P819P820P901P902P903P904P90529062907P908M909M910M911M912M913M914V915P916P917P918P919P920P1001P1002P1003P1004P10052100621007M1008M1009M1010M1011M1012M1013M1014V1015P1016P1017P1018P1019P1020P1101P1102P1103P1104P11052110621107M1108M1109M1110M1111M1112M1113M1114V1115P1116P1117P1118P1119P1120P1201P1202P1203P120521207M1208M1209M1210M1211M1212M1213V1214V1215P1216P1217P1218P1219P"};
+  const V={};for(const b in RAW){V[b]={};RAW[b].replace(/(\d+)([PMS123V])/g,(_,n,c)=>{V[b][n]=c;});}
+  const LBL={P:["Palm Beach və dəniz mənzərəli","С видом на Palm Beach и море","Palm Beach & sea view"],M:["Marina Bay və dəniz mənzərəli","С видом на Marina Bay и море","Marina Bay & sea view"],
+    S:["Birbaşa dəniz mənzərəli","С прямым видом на море","Direct sea view"],"1":["Dəniz mənzərəli","С видом на море","Sea view"],"2":["Hovuz mənzərəli","С видом на бассейн","Pool view"],
+    "3":["Hovuz mənzərəli","С видом на бассейн","Pool view"],V:["Palazzo del Vento mənzərəli","С видом на Palazzo del Vento","Palazzo del Vento view"]};
+  const li=()=>{const l=(window.__lang||"az");return l==="ru"?1:l==="en"?2:0;};
+  window.rivView=(b,n)=>{const c=V[String(b)]&&V[String(b)][String(n)];return c?LBL[c][li()]:"";};
+  const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="1"/><path d="M12 4v16M3.5 12h17"/><path d="M5.5 17.5c1.5-1 3-1 4.5 0M14 17.5c1.5-1 3-1 4.5 0" stroke-linecap="round"/></svg>';
+  if(typeof openDrawer!=="function")return;
+  const _o=openDrawer;
+  openDrawer=function(num){const r=_o.apply(this,arguments);
+    try{const sp=document.getElementById("dr-specs");const t=window.rivView(blk,num);
+      if(sp&&t&&!sp.querySelector(".vw")){const d=document.createElement("div");d.className="vw";
+        d.innerHTML=ico+`<div><dt>${["Mənzərə","Вид из окон","View"][li()]}</dt><dd></dd></div>`;d.querySelector("dd").textContent=t;sp.append(d);}}catch(e){}
+    return r;};
+})();
+</script>
+<style id="selmini-css">
+.selmini{display:block;width:100%;margin-top:12px;text-align:left;background:rgba(201,161,94,.07);border:1px solid rgba(201,161,94,.5);color:inherit;padding:14px 16px 12px;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.selmini:hover{background:rgba(201,161,94,.12)}
+.selmini .sm-h{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gilt,#c9a15e);margin-bottom:6px}
+.selmini .sm-h b{background:var(--gilt,#c9a15e);color:var(--ink,#0f171b);min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:.75rem;letter-spacing:0}
+.selmini .sm-r{display:block;padding:7px 0;border-top:1px solid var(--line,rgba(255,255,255,.1));font-size:.95rem}
+.selmini .sm-r i{font-style:normal;color:var(--mute,#8a959a);font-size:.76rem;letter-spacing:.08em;margin-left:8px}
+.selmini .sm-go{display:block;margin-top:8px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.1));font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gilt,#c9a15e)}
+</style>
+<script id="selmini-js">
+// Mənzil seçiləndən sonra seçimlər elə həmin pəncərədə görünür; basanda "Seçimlərim" (ad, telefon, WhatsApp/PDF) açılır
+(function(){
+  const L=()=>window.__lang||"az",T=(a,r,e)=>L()==="ru"?r:L()==="en"?e:a;
+  function paint(){
+    const pk=document.getElementById("c-pick");if(!pk)return;let b=document.getElementById("selmini");
+    if(!SEL.length){if(b)b.remove();return;}
+    if(!b){b=document.createElement("button");b.type="button";b.id="selmini";b.className="selmini";
+      b.onclick=()=>{const f=document.getElementById("selfab");f&&f.click();};}
+    if(pk.nextElementSibling!==b)pk.after(b);
+    const o=x=>(typeof ORD!=="undefined"&&ORD[x.f])||"";
+    const rows=SEL.slice(0,4).map(x=>`<span class="sm-r">№${x.u}<i>Riviera ${x.blk} · ${x.f}${o(x)} ${T("mərtəbə","этаж","floor")}</i></span>`).join("")+(SEL.length>4?`<span class="sm-r"><i style="margin:0">+${SEL.length-4} ${T("mənzil daha","ещё","more")}</i></span>`:"");
+    b.innerHTML=`<span class="sm-h">${T("Seçimləriniz","Ваш выбор","Your selection")}<b>${SEL.length}</b></span>${rows}<span class="sm-go">${T("Adınızı yazın və göndərin","Укажите имя и отправьте","Add your name and send")} →</span>`;
+  }
+  if(typeof renderSel==="function"){const _r=renderSel;renderSel=function(){const x=_r.apply(this,arguments);try{paint()}catch(e){}return x;};}
+  if(typeof openDrawer==="function"){const _o=openDrawer;openDrawer=function(){const x=_o.apply(this,arguments);try{paint()}catch(e){}return x;};}
+})();
+</script>
 </body>
 </html>
