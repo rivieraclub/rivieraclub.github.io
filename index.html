@@ -2437,9 +2437,14 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
     const cs=getComputedStyle(h1),fam=cs.fontFamily||"serif",txt=(h1.textContent||"RIVIERA").trim()||"RIVIERA";
     const ms=document.createElement("span");ms.textContent=txt;ms.style.cssText=`position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-family:${fam};font-weight:${cs.fontWeight};font-size:100px;letter-spacing:.06em;padding-left:.06em`;
     document.body.append(ms);const w100=ms.getBoundingClientRect().width;ms.remove();
-    const want=W*(W<700?0.84:0.72);let fs=want/w100*100;
-    fs=W<700?Math.min(fs,(sc.BASE-560)*g.s*1.6,H*0.42):Math.min(fs,((g.oy+sc.MB*g.s)-Math.max(H*0.23,170))/0.8);h1.style.setProperty("--fs",fs.toFixed(1)+"px");
-    h1.style.top="auto";const bs=sc.MB;h1.style.bottom=((H-(g.oy+bs*g.s))/H*100)+"%";}
+    const want=W*(W<700?0.84:0.56);let fs=want/w100*100;
+    const topLim=Math.max(H*0.23,170),bTop=g.oy+sc.MB*g.s;let bot=bTop;
+    if(W<700)fs=Math.min(fs,(sc.BASE-560)*g.s*1.6,H*0.42);
+    else{const fit=(bTop-topLim)/0.8,minFs=Math.min(fs,H*0.17);
+      // short desktop screens: keep the word big; it starts under the small titles and its foot slips behind the buildings
+      if(fit>=minFs)fs=Math.min(fs,fit);else{fs=minFs;bot=topLim+fs*0.8;}}
+    h1.style.setProperty("--fs",fs.toFixed(1)+"px");
+    h1.style.top="auto";h1.style.bottom=((H-bot)/H*100)+"%";}
   const pin=hero.querySelector(".hero-pin")||hero;const vg=document.createElement("div");vg.className="vign";pin.append(vg);
   const sg=document.createElement("div");sg.className="sunglow";pin.append(sg);
   function sun(){const g=window.__heroGeo;if(!g)return;const hr=host.getBoundingClientRect(),pr=pin.getBoundingClientRect();
