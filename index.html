@@ -3153,48 +3153,30 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
   // 3 — gentle snow in the campaign section and on the hero
   // natural snow: 3 depth layers, soft round flakes, slow fall, gentle wind and sway
   // ❄ natural snow: small crystals, each one slightly different, soft at a distance, tumbling as it falls
-  const SQ=2; // sprites drawn at 2x for crisp edges
-  function crystal(R,blur,seed){let z=seed*9301+49297;const rnd=()=>((z=(z*9301+49297)%233280)/233280);
-    const pad=Math.ceil(blur*2+3),s=Math.ceil((R*2+pad*2)*SQ),c=document.createElement("canvas");c.width=c.height=s;
-    const g=c.getContext("2d");g.scale(SQ,SQ);g.translate(s/SQ/2,s/SQ/2);g.lineCap="round";g.lineJoin="round";
-    const lw=Math.max(.55,R/8.5),nb=1+Math.floor(rnd()*3),br=[];for(let i=0;i<nb;i++)br.push([.3+rnd()*.5,.18+rnd()*.22]);
-    const plate=rnd()<.3;
-    const shape=()=>{for(let i=0;i<6;i++){g.save();g.rotate(i*Math.PI/3);const L=R*(.88+rnd()*.14);g.beginPath();g.moveTo(0,0);g.lineTo(0,-L);
-      for(const [p,l] of br){const y=-L*p,d=R*l*(.85+rnd()*.3);g.moveTo(0,y);g.lineTo(-d*.82,y-d*.55);g.moveTo(0,y);g.lineTo(d*.82,y-d*.55);}
-      g.stroke();g.restore();}
-      if(plate){g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2;g.lineTo(Math.cos(a)*R*.28,Math.sin(a)*R*.28);}g.closePath();g.fill();}};
-    if(blur)g.filter=`blur(${blur}px)`;
-    g.strokeStyle="rgba(70,85,105,.28)";g.fillStyle="rgba(70,85,105,.28)";g.lineWidth=lw+1.1;shape();       // faint edge
-    g.shadowColor="rgba(255,255,255,.85)";g.shadowBlur=1.5+blur;
-    g.strokeStyle="rgba(255,255,255,.96)";g.fillStyle="rgba(255,255,255,.9)";g.lineWidth=lw;shape();
-    return c;}
-  function dot(R,blur){const s=Math.ceil((R+blur)*2+4)*SQ,c=document.createElement("canvas");c.width=c.height=s;const g=c.getContext("2d"),m=s/2,r=(R+blur)*SQ;
-    const gr=g.createRadialGradient(m,m,0,m,m,r);gr.addColorStop(0,"rgba(255,255,255,.95)");gr.addColorStop(R/(R+blur)*.6,"rgba(255,255,255,.8)");gr.addColorStop(1,"rgba(255,255,255,0)");
-    g.fillStyle=gr;g.beginPath();g.arc(m,m,r,0,6.283);g.fill();return c;}
-  // layers: 0 far (tiny soft dots), 1 mid crystals, 2 near crystals, 3 very near (out of focus)
-  const SPR=[[dot(.8,.8),dot(1.1,1)],[1,2,3,4,5].map(k=>crystal(2.4,0,k)),[6,7,8,9,10,11].map(k=>crystal(3.6,0,k)),[12,13,14].map(k=>crystal(5.2,1.6,k))];
-  function snow(host,cv,count){
-    if(RM)return;const g=cv.getContext("2d");let W=0,H=0,dpr=Math.min(devicePixelRatio||1,2),fl=[],raf=0,t0=performance.now(),wind=0;
-    const size=()=>{const r=host.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);};
-    const mk=top=>{const z=Math.random(),L=z<.45?0:z<.8?1:z<.96?2:3;   // far → near
-      return {x:Math.random()*(W+80)-40,y:top?-20-Math.random()*40:Math.random()*H,L,
-        v:[.22,.4,.62,.95][L]*(.8+Math.random()*.4),a:[.75,.85,.92,.6][L]*(.75+Math.random()*.25),sp:0,tb:Math.random()*6.283,ts:.01+Math.random()*.025,
-        sw:Math.random()*6.283,sf:.003+Math.random()*.007,rot:Math.random()*6.283,rs:(Math.random()-.5)*.015,sa:[.25,.45,.7,1.1][L]*(.6+Math.random()*.8)};};
-    size();fl=Array.from({length:count},()=>mk(false));addEventListener("resize",size);
-    const f=now=>{raf=requestAnimationFrame(f);const dt=Math.min(50,now-t0)/16.7;t0=now;
-      wind=Math.sin(now/7000)*.35+Math.sin(now/2300)*.12;g.clearRect(0,0,W,H);
-      for(const s of fl){s.sw+=s.sf*dt;s.y+=s.v*dt;s.x+=(Math.sin(s.sw)*s.sa*.35+wind*(.4+s.L*.35))*dt;
-        if(s.y>H+20||s.x<-60||s.x>W+60){Object.assign(s,mk(true));s.sp=0;}
-        const set=SPR[s.L];if(!s.sp)s.sp=set[Math.floor(Math.random()*set.length)];const sp=s.sp;s.rot+=s.rs*dt;s.tb+=s.ts*dt;
-        const k=dpr/SQ,fx=.35+.65*Math.abs(Math.cos(s.tb)),c=Math.cos(s.rot),n=Math.sin(s.rot);   // tumble: the crystal turns edge-on and back
-        g.globalAlpha=s.a*(.75+.25*fx);g.setTransform(k*c*fx,k*n*fx,-k*n,k*c,dpr*s.x,dpr*s.y);g.drawImage(sp,-sp.width/2,-sp.height/2);}
-      g.setTransform(dpr,0,0,dpr,0,0);
-      g.globalAlpha=1;};
-    new IntersectionObserver(e=>{cancelAnimationFrame(raf);if(e[0].isIntersecting){t0=performance.now();raf=requestAnimationFrame(f);}}).observe(host);
+  // snow as on the Harbour site: fewer, larger pure-white crystals with a soft glow, drawn at 1x (smooth, no stutter)
+  function flake(sz,v,bl){const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d"),r=sz/2*.82;x.translate(sz/2,sz/2);if(bl)x.filter="blur("+bl+"px)";x.strokeStyle="rgba(255,255,255,.92)";x.lineCap="round";x.shadowColor="rgba(220,235,255,.8)";x.shadowBlur=sz*.05;
+    const B=[[[.3,.22],[.55,.2],[.76,.12]],[[.42,.3],[.7,.16]],[[.25,.15],[.45,.24],[.66,.18],[.84,.08]],[[.5,.34]]][v];
+    for(let k=0;k<6;k++){x.save();x.rotate(k*Math.PI/3);x.lineWidth=sz*.035;x.beginPath();x.moveTo(0,0);x.lineTo(0,-r);x.stroke();x.lineWidth=sz*.022;
+      B.forEach(q=>{const y=-r*q[0],l=r*q[1];x.beginPath();x.moveTo(0,y);x.lineTo(-l*.8,y-l*.65);x.moveTo(0,y);x.lineTo(l*.8,y-l*.65);x.stroke();});x.restore();}
+    const g=x.createRadialGradient(0,0,0,0,0,sz*.12);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,sz*.12,0,6.283);x.fill();return c;}
+  const SP=[0,1,2,3].map(v=>flake(64,v,0)),SB=[0,1,2,3].map(v=>flake(64,v,2.2));
+  function snow(host,c,n){
+    if(RM)return;const x=c.getContext("2d");let W=0,H=0,F=[],on=false,raf=0,t=0;
+    const rs=()=>{W=c.width=host.clientWidth;H=c.height=host.clientHeight;};
+    const mk=top=>{const d=Math.random(),near=d>.72,mid=d>.35&&!near,v=(Math.random()*4)|0;
+      return{x:Math.random()*W,y:top?-12:Math.random()*H,d,z:near?5.5+Math.random()*4:mid?3.6+Math.random()*1.8:2.2+Math.random()*1.2,k:near||mid?SP[v]:SB[v],dot:!near&&!mid&&Math.random()<.5,s:.25+d*.9,w:Math.random()*6.28,ws:.006+Math.random()*.012,sw:.25+Math.random()*.5,ro:Math.random()*6.28,vr:(Math.random()-.5)*.02,tb:Math.random()*6.28,tbs:.01+Math.random()*.02,a:near?.75+Math.random()*.25:mid?.5+Math.random()*.3:.25+Math.random()*.25};};
+    rs();for(let i=0;i<n;i++)F.push(mk());
+    const fr=()=>{t+=.004;const wind=Math.sin(t)*.35+Math.sin(t*2.7)*.15;x.clearRect(0,0,W,H);
+      for(let i=0;i<F.length;i++){const f=F[i];f.y+=f.s;f.w+=f.ws;f.x+=Math.sin(f.w)*f.sw+wind*(.4+f.d);f.ro+=f.vr;f.tb+=f.tbs;
+        if(f.y>H+12||f.x<-20||f.x>W+20){F[i]=mk(1);continue;}x.globalAlpha=f.a;
+        if(f.dot){x.beginPath();x.arc(f.x,f.y,f.z*.55,0,6.283);x.fillStyle="#fff";x.fill();}else{x.save();x.translate(f.x,f.y);x.rotate(f.ro);x.scale(.55+.45*Math.abs(Math.cos(f.tb)),1);x.drawImage(f.k,-f.z,-f.z,f.z*2,f.z*2);x.restore();}}
+      x.globalAlpha=1;raf=on?requestAnimationFrame(fr):0;};
+    new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf)raf=requestAnimationFrame(fr);}).observe(host);
+    addEventListener("resize",rs,{passive:true});
   }
-  snow(sec,sec.querySelector("canvas.snow"),90);
+  snow(sec,sec.querySelector("canvas.snow"),matchMedia("(max-width:700px)").matches?40:75);
   const pin=hero.querySelector(".hero-pin")||hero,hc=document.createElement("canvas");hc.className="nysnow";hc.setAttribute("aria-hidden","true");
-  hc.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4";pin.append(hc);snow(pin,hc,matchMedia("(max-width:700px)").matches?140:270);
+  hc.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4";pin.append(hc);snow(pin,hc,matchMedia("(max-width:700px)").matches?45:90);
   // 4 — gift note in the apartment card (only for apartments on sale)
   const st=$("#dr-status");
   if(st){const add=()=>{const c=st.querySelector(".chip");if(!c||!c.classList.contains("free")||st.querySelector(".nyp"))return;
