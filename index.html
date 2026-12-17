@@ -869,7 +869,7 @@ $("#sv-save").onclick = async ()=>{
   btn.disabled=false; btn.textContent="Yadda saxla";
 };
 
-// ---- pricing + calculator (20% off for full payment; 10% down + 48 months at 0% on the full price)
+// ---- pricing + calculator (special discount for full payment, amount via sales office; 10% down + 48 months at 0% on the full price)
 const DISC=20, DOWN=10, MONTHS=48;
 const ppm = b => { const P=(pending.__pricing||STATE.pricing||{}); return (P.ppm&&+P.ppm[b])||null; };
 const priceOf = u => u.p ? +u.p : (ppm(blk) && u.t ? Math.round(ppm(blk)*u.t/10)*10 : null);
@@ -877,7 +877,7 @@ const usd = n => "$"+Math.round(n).toLocaleString("en-US").replace(/,/g,"\u00a0"
 let calcMode = "full";
 function calcFor(price, mode, downPct, months){
   if(!price) return null;
-  if(mode==="full") return {mode, price, total:Math.round(price*(1-DISC/100)), save:Math.round(price*DISC/100)};
+  if(mode==="full") return {mode, price, total:null, special:true};
   const down=Math.round(price*downPct/100); return {mode, price, total:price, down, downPct, months, monthly:Math.round((price-down)/months)};
 }
 function renderCalc(u){
@@ -886,7 +886,7 @@ function renderCalc(u){
     <h4>Ödəniş şərtləri</h4>
     ${known ? `<div class="res" style="border:0;padding:0"><div><span>Ümumi qiymət${q?`<br><small style="color:var(--mute)">${usd(q)} × ${fmt(u.t)} m²</small>`:""}</span><b>${usd(known)}</b></div></div><input id="c-price" type="hidden" value="${known}">`
       : `<label for="c-price">Ümumi qiymət, $<input id="c-price" type="number" inputmode="numeric" min="0" step="1000" placeholder="Qiyməti yazın"></label><p class="note">Bu mənzilin qiyməti hələ saytda göstərilmir. Satış ofisindən aldığınız qiyməti yazın və ya sorğu göndərin.</p>`}
-    <div class="opt" role="group" aria-label="Ödəniş variantı"><button type="button" data-m="full" aria-pressed="${calcMode==="full"}">Tam ödəniş<br>−${DISC}% endirim</button><button type="button" data-m="plan" aria-pressed="${calcMode==="plan"}">Hissə-hissə<br>${DOWN}% ilkin, 0%</button></div>
+    <div class="opt" role="group" aria-label="Ödəniş variantı"><button type="button" data-m="full" aria-pressed="${calcMode==="full"}">Tam ödəniş<br>xüsusi endirim</button><button type="button" data-m="plan" aria-pressed="${calcMode==="plan"}">Hissə-hissə<br>${DOWN}% ilkin, 0%</button></div>
     <div id="c-planf" ${calcMode==="plan"?"":"hidden"}>
       <label for="c-months">Neçə aya (maks. ${MONTHS})<input id="c-months" type="number" inputmode="numeric" min="1" max="${MONTHS}" value="${MONTHS}"></label>
     </div>
@@ -897,7 +897,7 @@ function renderCalc(u){
     const pr=+$("#c-price").value||null, dp=DOWN, mi=$("#c-months"), m=Math.min(MONTHS,Math.max(1,Math.round(+mi.value||MONTHS)));
     const r=calcFor(pr,calcMode,dp,m), res=$("#c-res");
     if(!r){ res.innerHTML=`<p class="note">Hesablamaq üçün qiyməti yazın.</p>`; }
-    else if(r.mode==="full") res.innerHTML=`<div><span>Qiymət</span><b>${usd(r.price)}</b></div><div><span>Endirim ${DISC}%</span><b>−${usd(r.save)}</b></div><div class="hl"><span>Tam ödənişlə</span><b>${usd(r.total)}</b></div>`;
+    else if(r.mode==="full") res.innerHTML=`<div><span>Qiymət</span><b>${usd(r.price)}</b></div><div class="hl"><span>Tam ödənişdə xüsusi endirim</span><b><a href="https://wa.me/994508000747?text=${encodeURIComponent(({ru:`Здравствуйте! Хочу купить квартиру №${u.u} в Riviera ${blk} с полной оплатой. Подскажите цену со специальной скидкой?`,en:`Hello! I would like to buy apartment No. ${u.u} in Riviera ${blk} with full payment. Could you tell me the price with the special discount?`})[window.__lang]||`Salam! Riviera ${blk}, №${u.u} mənzili tam ödənişlə almaq istəyirəm. Xüsusi endirimli qiyməti bildirə bilərsiniz?`)}" target="_blank" rel="noopener" style="color:inherit">Qiyməti öyrənin →</a></b></div>`;
     else res.innerHTML=`<div><span>Qiymət</span><b>${usd(r.price)}</b></div><div><span>İlkin ödəniş ${DOWN}%</span><b>${usd(r.down)}</b></div><div><span>Qalıq, ${r.months} aya bölünür</span><b>${usd(r.price-r.down)}</b></div><div class="hl"><span>Aylıq ödəniş (0%)</span><b>${usd(r.monthly)}</b></div>`;
     box._r={pr,dp,m};
     $("#c-pick").textContent = SEL.some(x=>x.k===u.k) ? "Seçimdə yenilə ✓" : "Bu mənzili seç";
@@ -920,7 +920,7 @@ function lineFor(x){
   const head=`Riviera ${x.blk} (Blok ${"ABC"[x.blk-1]}) · ${x.f}${ORD[x.f]} mərtəbə · №${x.u}`;
   const spec=`${x.r} otaq · ${fmt(x.t)} m² ümumi · ${fmt(x.n)} m² daxili`;
   let pay = "Qiymət: sorğu ilə";
-  if(r) pay = r.mode==="full" ? `Qiymət ${usd(r.price)} → tam ödənişlə (−${DISC}%) ${usd(r.total)}` : `Qiymət ${usd(r.price)} · ilkin ${r.downPct}% ${usd(r.down)} + ${r.months} ay × ${usd(r.monthly)} (0%)`;
+  if(r) pay = r.mode==="full" ? `Qiymət ${usd(r.price)} · tam ödənişdə xüsusi endirim` : `Qiymət ${usd(r.price)} · ilkin ${r.downPct}% ${usd(r.down)} + ${r.months} ay × ${usd(r.monthly)} (0%)`;
   // no price yet: a ready-made price request the buyer sends to the sales office
   const ask = r ? "" : `Salam. Riviera ${x.blk} (Blok ${"ABC"[x.blk-1]}), ${x.f}${ORD[x.f]} mərtəbədə yerləşən №${x.u} mənzil (${fmt(x.t)} m²) ilə maraqlanıram. Zəhmət olmasa, bu mənzilin kvadrat metr qiymətini, ümumi qiymətini və ödəniş şərtlərini göndərəsiniz. Qiymət təklifinizi gözləyirəm. Təşəkkür edirəm.`;
   if(!r) pay = "Qiymət sorğusu";
@@ -995,7 +995,7 @@ async function offerCanvas(){
       wrapText(x,l.ask,W-2*pad).forEach(t=>{ x.fillText(t,pad,ty); ty+=36; }); }
     y+=RH; }
   x.fillStyle="#7f8e92"; x.font='400 20px Jost,system-ui,sans-serif';
-  x.fillText(`Tam ödənişdə ${DISC}% endirim. Hissə-hissə: tam qiymətdən ${DOWN}% ilkin ödəniş, qalan məbləğ ${MONTHS} ayadək faizsiz.`,pad,H-150);
+  x.fillText(`Tam ödənişdə xüsusi endirim. Hissə-hissə: tam qiymətdən ${DOWN}% ilkin ödəniş, qalan məbləğ ${MONTHS} ayadək faizsiz.`,pad,H-150);
   x.fillText("Qiymətlər ABŞ dolları ilədir və satış ofisi tərəfindən təsdiqlənməlidir.",pad,H-118);
   return cv;
 }
@@ -1082,7 +1082,7 @@ let L="az";
 try{const q=new URLSearchParams(location.search).get("lang");const s=localStorage.getItem("riv-lang");L=LANGS.includes(q)?q:(LANGS.includes(s)?s:"az");}catch(e){}
 window.__lang=L;
 // exact phrases: az -> [ru, en]
-const D={
+const D={"xüsusi endirim":["спецскидка","special discount"],"Tam ödənişdə xüsusi endirim":["Специальная скидка при полной оплате","Special discount for full payment"],"Qiyməti öyrənin →":["Узнать цену →","Get the price →"],
 "Layihə":["Проект","Project"],"Hər axşam":["Каждый вечер","Every evening"],"Xəzərin üzərində":["Над Каспием","Over the Caspian"],"Sakit axşamlar":["Тихие вечера","Quiet evenings"],"Sürüşdürün":["Листайте","Swipe"],"Mənzil seçimi":["Выбор квартиры","Apartments"],"Əlaqə":["Контакты","Contact"],"Mənzil seç":["Выбрать квартиру","Find an apartment"],
 "Sea Breeze · Dəniz sahili":["Sea Breeze · Берег моря","Sea Breeze · Seafront"],
 "Dənizin qarşısında, palmalar arasında üç blokdan ibarət yaşayış kompleksi. Hovuz, çimərlik zonası və bulvar evinizin qapısındadır.":["Жилой комплекс из трёх корпусов у моря, среди пальм. Бассейн, пляжная зона и бульвар — прямо у вашего порога.","A three-building residence on the seafront, among the palms. The pool, the beach and the boulevard are right at your door."],
@@ -1165,6 +1165,9 @@ const R=[ // [regex, ru(m), en(m)]
 [/^Salam! Riviera (\d), (\d+) nömrəli mənzil \((\d) otaq, ([\d,]+) m²\) ilə maraqlanıram\.$/,m=>`Здравствуйте! Меня интересует квартира №${m[2]} в Riviera ${m[1]} (${m[3]}-комн., ${m[4]} м²).`,m=>`Hello! I'm interested in apartment No. ${m[2]} in Riviera ${m[1]} (${m[3]} bed, ${m[4]} m²).`],
 [/^Mənzil (\d+), (\d) otaq, ([\d,]+) kvadratmetr, (.+)$/,(m,t)=>`Квартира ${m[1]}, ${m[2]}-комн., ${m[3]} м², ${t(m[4])}`,(m,t)=>`Apartment ${m[1]}, ${m[2]} bed, ${m[3]} m², ${t(m[4])}`],
 [/^Endirim (\d+)%$/,m=>`Скидка ${m[1]}%`,m=>`Discount ${m[1]}%`],
+[/^Qiymət (.+) · tam ödənişdə xüsusi endirim$/,m=>`Цена ${m[1]} · специальная скидка при полной оплате`,m=>`Price ${m[1]} · special discount for full payment`],
+[/^Tam ödənişdə xüsusi endirim\. Hissə-hissə: tam qiymətdən (\d+)% ilkin ödəniş, qalan məbləğ (\d+) ayadək faizsiz\.$/,m=>`Специальная скидка при полной оплате. Рассрочка: ${m[1]}% первый взнос от полной цены, остаток — до ${m[2]} месяцев без процентов.`,m=>`Special discount for full payment. Instalments: ${m[1]}% down on the full price, the rest over up to ${m[2]} months interest-free.`],
+[/^Salam! Riviera (\d), №(\d+) mənzili tam ödənişlə almaq istəyirəm\. Xüsusi endirimli qiyməti bildirə bilərsiniz\?$/,m=>`Здравствуйте! Хочу купить квартиру №${m[2]} в Riviera ${m[1]} с полной оплатой. Подскажите цену со специальной скидкой?`,m=>`Hello! I'd like to buy apartment No. ${m[2]} in Riviera ${m[1]} with full payment. Could you tell me the price with the special discount?`],
 [/^İlkin ödəniş (\d+)%$/,m=>`Первый взнос ${m[1]}%`,m=>`Down payment ${m[1]}%`],
 [/^Qalıq, (\d+) aya bölünür$/,m=>`Остаток на ${m[1]} мес.`,m=>`Balance over ${m[1]} months`],
 [/^Neçə aya \(maks\. (\d+)\)$/,m=>`На сколько месяцев (макс. ${m[1]})`,m=>`Months (max ${m[1]})`],
@@ -1316,7 +1319,7 @@ const feat=[
 ["park",T("Parkinq","Паркинг","Parking"),T("Yerüstü və yeraltı parkinq","Наземный и подземный паркинг","Surface and underground parking")],
 ["bell",T("24/7 resepşn","Ресепшн 24/7","24/7 reception"),T("Konsyerj və hər kompleksə ayrıca Resident Manager","Консьерж и личный Resident Manager комплекса","Concierge and a dedicated Resident Manager")],
 ["key",T("Təhvil","Сдача","Handover"),T("Təmirsiz, öz dizaynınız üçün","Без ремонта — под ваш дизайн","Shell finish, ready for your own design")],
-["card",T("Ödəniş","Оплата","Payment"),T("10% ilkin + 48 ay faizsiz və ya tam ödənişdə 20% endirim","10% взнос + 48 месяцев без процентов или скидка 20% при полной оплате","10% down + 48 months interest-free, or 20% off for full payment")]];
+["card",T("Ödəniş","Оплата","Payment"),T("10% ilkin + 48 ay faizsiz və ya tam ödənişdə xüsusi endirim","10% взнос + 48 месяцев без процентов или специальная скидка при полной оплате","10% down + 48 months interest-free, or a special discount for full payment")]];
 const groups=[
 ["wave",T("Dəniz və istirahət","Море и отдых","Sea and leisure"),[
  T("<b>7 km+</b> sahil və <b>Sea Breeze Beach Club</b> — sakinlər üçün pulsuz giriş","<b>7+ км</b> побережья и <b>Sea Breeze Beach Club</b> — для жителей бесплатно","<b>7+ km</b> of coast and <b>Sea Breeze Beach Club</b>, free for residents"),
@@ -1486,7 +1489,7 @@ ab.before(frag);
 const px=document.createElement("section");px.className="payx";px.id="odenis";
 const cards=[["r3.webp",T("İlkin ödəniş","Первый взнос","Down payment"),"10%",T("Cəmi 10% ilkin ödənişlə mənzilinizi təsdiqləyin","Всего 10% — и квартира закреплена за вами","Secure your apartment with just 10% down")],
  ["r6.webp",T("0% faizlə","Под 0%","At 0% interest"),T("48 ay","48 мес","48 mo"),T("Qalan məbləğ 48 aya, faizsiz, daxili hissəli","Остаток — на 48 месяцев без процентов, внутренняя рассрочка","The rest over 48 months interest-free, in-house")],
- ["r9.webp",T("Tam ödənişdə","При полной оплате","Full payment"),"−20%",T("Tam ödənişdə qiymətdən 20% endirim","Скидка 20% при полной оплате","20% off when you pay in full")]];
+ ["r9.webp",T("Tam ödənişdə","При полной оплате","Full payment"),T("Xüsusi","Особая","Special"),T("Tam ödənişdə xüsusi endirim — məbləği satış ofisindən öyrənin","Специальная скидка при полной оплате — размер уточняйте в отделе продаж","A special discount when you pay in full — ask our sales office for the amount")]];
 px.innerHTML=`<div class="wrap">
  <div class="eyebrow">${T("Ödəniş","Оплата","Payment")}</div>
  <h2>${T("Sadə şərtlər, <em>böyük</em> imkan","Простые условия, <em>большие</em> возможности","Simple terms, <em>big</em> opportunity")}</h2>
@@ -2119,7 +2122,7 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 void main(){
   vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
   vec2 ip=(px-O)/S; vec3 add=vec3(0.); float shade=1.;
-  if(px.y>HY){
+  if(false&&px.y>HY){ // sea motion off (static, natural water)
     float span=max(1.,R.y-HY), d=clamp((px.y-HY)/span,0.,1.), dd=d+.08;
     vec2 w=vec2((px.x-R.x*.5)/span/dd, 1./dd);           // perspective sea plane
     vec2 disp=vec2(0.); float slope=0.;
