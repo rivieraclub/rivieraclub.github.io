@@ -2191,7 +2191,7 @@ void main(){
   function wingY(ph){ // smooth asymmetric flap: quicker downstroke, slower upstroke (no corners)
     const c=((ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2); const e=c<.42? c/.42 : 1-(c-.42)/.58;
     return Math.cos(e*Math.PI); }
-  function birdsDraw(t){bx.clearRect(0,0,W,H);if(t>nextFlock&&birds.length<12)flock(t);
+  function birdsDraw(t){bx.clearRect(0,0,W,H);if(Date.now()<Date.parse("2027-03-01T00:00:00+04:00"))return; /* quşlar qar mövsümündə gizlidir, 1 martdan qayıdır */if(t>nextFlock&&birds.length<12)flock(t);
     const dt=last?Math.min(.1,t-last):0;last=t;
     birds=birds.filter(b=>{
       // alternate flapping and gliding
@@ -3100,6 +3100,38 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
   .nyg .row{grid-template-columns:minmax(0,1fr);}.nyg .row figure,.nyg .row figure:first-child{aspect-ratio:16/10}}
 @media (prefers-reduced-motion:reduce){.ny figure img{transition:none;transform:none}}
 </style>
+<script id="ny-snow">
+// qar: 15 dekabr 2026 – 1 mart 2027 (kampaniya bitsə də qar fevralın sonuna qədər yağır)
+(function(){
+  const now=Date.now(); if(now<Date.parse("2026-12-15T00:00:00+04:00")||now>=Date.parse("2027-03-01T00:00:00+04:00")) return;
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // snow as on the Harbour site: fewer, larger pure-white crystals with a soft glow, drawn at 1x (smooth, no stutter)
+  function flake(sz,v,bl){const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d"),r=sz/2*.82;x.translate(sz/2,sz/2);if(bl)x.filter="blur("+bl+"px)";x.strokeStyle="rgba(255,255,255,.92)";x.lineCap="round";x.shadowColor="rgba(220,235,255,.8)";x.shadowBlur=sz*.05;
+    const B=[[[.3,.22],[.55,.2],[.76,.12]],[[.42,.3],[.7,.16]],[[.25,.15],[.45,.24],[.66,.18],[.84,.08]],[[.5,.34]]][v];
+    for(let k=0;k<6;k++){x.save();x.rotate(k*Math.PI/3);x.lineWidth=sz*.035;x.beginPath();x.moveTo(0,0);x.lineTo(0,-r);x.stroke();x.lineWidth=sz*.022;
+      B.forEach(q=>{const y=-r*q[0],l=r*q[1];x.beginPath();x.moveTo(0,y);x.lineTo(-l*.8,y-l*.65);x.moveTo(0,y);x.lineTo(l*.8,y-l*.65);x.stroke();});x.restore();}
+    const g=x.createRadialGradient(0,0,0,0,0,sz*.12);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,sz*.12,0,6.283);x.fill();return c;}
+  const SP=[0,1,2,3].map(v=>flake(64,v,0)),SB=[0,1,2,3].map(v=>flake(64,v,2.2));
+  function snow(host,c,n){
+    if(RM)return;const x=c.getContext("2d");let W=0,H=0,F=[],on=false,raf=0,t=0;
+    const rs=()=>{W=c.width=host.clientWidth;H=c.height=host.clientHeight;};
+    const mk=top=>{const d=Math.random(),near=d>.72,mid=d>.35&&!near,v=(Math.random()*4)|0;
+      return{x:Math.random()*W,y:top?-12:Math.random()*H,d,z:near?5.5+Math.random()*4:mid?3.6+Math.random()*1.8:2.2+Math.random()*1.2,k:near||mid?SP[v]:SB[v],dot:!near&&!mid&&Math.random()<.5,s:.25+d*.9,w:Math.random()*6.28,ws:.006+Math.random()*.012,sw:.25+Math.random()*.5,ro:Math.random()*6.28,vr:(Math.random()-.5)*.02,tb:Math.random()*6.28,tbs:.01+Math.random()*.02,a:near?.75+Math.random()*.25:mid?.5+Math.random()*.3:.25+Math.random()*.25};};
+    rs();for(let i=0;i<n;i++)F.push(mk());
+    const fr=()=>{t+=.004;const wind=Math.sin(t)*.35+Math.sin(t*2.7)*.15;x.clearRect(0,0,W,H);
+      for(let i=0;i<F.length;i++){const f=F[i];f.y+=f.s;f.w+=f.ws;f.x+=Math.sin(f.w)*f.sw+wind*(.4+f.d);f.ro+=f.vr;f.tb+=f.tbs;
+        if(f.y>H+12||f.x<-20||f.x>W+20){F[i]=mk(1);continue;}x.globalAlpha=f.a;
+        if(f.dot){x.beginPath();x.arc(f.x,f.y,f.z*.55,0,6.283);x.fillStyle="#fff";x.fill();}else{x.save();x.translate(f.x,f.y);x.rotate(f.ro);x.scale(.55+.45*Math.abs(Math.cos(f.tb)),1);x.drawImage(f.k,-f.z,-f.z,f.z*2,f.z*2);x.restore();}}
+      x.globalAlpha=1;raf=on?requestAnimationFrame(fr):0;};
+    new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf)raf=requestAnimationFrame(fr);}).observe(host);
+    addEventListener("resize",rs,{passive:true});
+  }
+  window.__nySnow=snow;
+  const go=()=>{const hero=document.querySelector("#top");if(!hero)return;const pin=hero.querySelector(".hero-pin")||hero,hc=document.createElement("canvas");hc.className="nysnow";hc.setAttribute("aria-hidden","true");
+    hc.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4";pin.append(hc);snow(pin,hc,matchMedia("(max-width:700px)").matches?45:90);};
+  if(document.readyState==="loading")addEventListener("DOMContentLoaded",go);else go();
+})();
+</script>
 <script id="ny-js">
 (function(){
   const END=Date.parse("2027-01-16T00:00:00+04:00"), START=Date.parse("2026-12-15T00:00:00+04:00");
@@ -3153,30 +3185,7 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
   // 3 — gentle snow in the campaign section and on the hero
   // natural snow: 3 depth layers, soft round flakes, slow fall, gentle wind and sway
   // ❄ natural snow: small crystals, each one slightly different, soft at a distance, tumbling as it falls
-  // snow as on the Harbour site: fewer, larger pure-white crystals with a soft glow, drawn at 1x (smooth, no stutter)
-  function flake(sz,v,bl){const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d"),r=sz/2*.82;x.translate(sz/2,sz/2);if(bl)x.filter="blur("+bl+"px)";x.strokeStyle="rgba(255,255,255,.92)";x.lineCap="round";x.shadowColor="rgba(220,235,255,.8)";x.shadowBlur=sz*.05;
-    const B=[[[.3,.22],[.55,.2],[.76,.12]],[[.42,.3],[.7,.16]],[[.25,.15],[.45,.24],[.66,.18],[.84,.08]],[[.5,.34]]][v];
-    for(let k=0;k<6;k++){x.save();x.rotate(k*Math.PI/3);x.lineWidth=sz*.035;x.beginPath();x.moveTo(0,0);x.lineTo(0,-r);x.stroke();x.lineWidth=sz*.022;
-      B.forEach(q=>{const y=-r*q[0],l=r*q[1];x.beginPath();x.moveTo(0,y);x.lineTo(-l*.8,y-l*.65);x.moveTo(0,y);x.lineTo(l*.8,y-l*.65);x.stroke();});x.restore();}
-    const g=x.createRadialGradient(0,0,0,0,0,sz*.12);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,sz*.12,0,6.283);x.fill();return c;}
-  const SP=[0,1,2,3].map(v=>flake(64,v,0)),SB=[0,1,2,3].map(v=>flake(64,v,2.2));
-  function snow(host,c,n){
-    if(RM)return;const x=c.getContext("2d");let W=0,H=0,F=[],on=false,raf=0,t=0;
-    const rs=()=>{W=c.width=host.clientWidth;H=c.height=host.clientHeight;};
-    const mk=top=>{const d=Math.random(),near=d>.72,mid=d>.35&&!near,v=(Math.random()*4)|0;
-      return{x:Math.random()*W,y:top?-12:Math.random()*H,d,z:near?5.5+Math.random()*4:mid?3.6+Math.random()*1.8:2.2+Math.random()*1.2,k:near||mid?SP[v]:SB[v],dot:!near&&!mid&&Math.random()<.5,s:.25+d*.9,w:Math.random()*6.28,ws:.006+Math.random()*.012,sw:.25+Math.random()*.5,ro:Math.random()*6.28,vr:(Math.random()-.5)*.02,tb:Math.random()*6.28,tbs:.01+Math.random()*.02,a:near?.75+Math.random()*.25:mid?.5+Math.random()*.3:.25+Math.random()*.25};};
-    rs();for(let i=0;i<n;i++)F.push(mk());
-    const fr=()=>{t+=.004;const wind=Math.sin(t)*.35+Math.sin(t*2.7)*.15;x.clearRect(0,0,W,H);
-      for(let i=0;i<F.length;i++){const f=F[i];f.y+=f.s;f.w+=f.ws;f.x+=Math.sin(f.w)*f.sw+wind*(.4+f.d);f.ro+=f.vr;f.tb+=f.tbs;
-        if(f.y>H+12||f.x<-20||f.x>W+20){F[i]=mk(1);continue;}x.globalAlpha=f.a;
-        if(f.dot){x.beginPath();x.arc(f.x,f.y,f.z*.55,0,6.283);x.fillStyle="#fff";x.fill();}else{x.save();x.translate(f.x,f.y);x.rotate(f.ro);x.scale(.55+.45*Math.abs(Math.cos(f.tb)),1);x.drawImage(f.k,-f.z,-f.z,f.z*2,f.z*2);x.restore();}}
-      x.globalAlpha=1;raf=on?requestAnimationFrame(fr):0;};
-    new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf)raf=requestAnimationFrame(fr);}).observe(host);
-    addEventListener("resize",rs,{passive:true});
-  }
-  snow(sec,sec.querySelector("canvas.snow"),matchMedia("(max-width:700px)").matches?40:75);
-  const pin=hero.querySelector(".hero-pin")||hero,hc=document.createElement("canvas");hc.className="nysnow";hc.setAttribute("aria-hidden","true");
-  hc.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4";pin.append(hc);snow(pin,hc,matchMedia("(max-width:700px)").matches?45:90);
+  const snow=window.__nySnow;if(snow)snow(sec,sec.querySelector("canvas.snow"),matchMedia("(max-width:700px)").matches?40:75);
   // 4 — gift note in the apartment card (only for apartments on sale)
   const st=$("#dr-status");
   if(st){const add=()=>{const c=st.querySelector(".chip");if(!c||!c.classList.contains("free")||st.querySelector(".nyp"))return;
