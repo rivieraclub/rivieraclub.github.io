@@ -3195,5 +3195,120 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
     new MutationObserver(add).observe(st,{childList:true});add();}
 })();
 </script>
+<style id="pf-css">
+.offerline{display:flex;flex-wrap:wrap;gap:8px;margin:0;flex-basis:100%;order:-1;grid-column:1/-1;justify-content:center}
+.offerline span{font-size:.78rem;letter-spacing:.06em;padding:6px 12px;border:1px solid rgba(210,169,101,.55);border-radius:999px;background:rgba(15,26,32,.28);color:#f6ead4;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.offerline span b{color:var(--gilt);font-weight:500}
+.picks{padding-block:clamp(64px,9vw,120px) 0}
+.picks h2,.faq h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.1;margin:.3em 0 .4em;text-wrap:balance}
+.picks h2 em,.faq h2 em{color:var(--gilt)}
+.pk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:30px}
+@media (max-width:1000px){.pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pk-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none}.pk-grid::-webkit-scrollbar{display:none}.pk{flex:0 0 78%;scroll-snap-align:start}}
+.pk{display:flex;flex-direction:column;text-align:left;background:var(--ink-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s}
+.pk:hover{transform:translateY(-4px);border-color:rgba(210,169,101,.55)}
+.pk .ph{position:relative;aspect-ratio:4/3;overflow:hidden}
+.pk .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}
+.pk:hover .ph img{transform:scale(1.05)}
+.pk .tag{position:absolute;left:12px;top:12px;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;background:rgba(15,26,32,.72);color:var(--gilt);padding:5px 9px;border-radius:999px}
+.pk .bd{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pk .bl{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.pk .tt{font-family:var(--f-display);font-size:1.45rem;line-height:1.15}
+.pk .mt{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.86rem;color:var(--stone-dim)}
+.pk .mt b{color:var(--stone);font-weight:500}
+.pk .vw{font-size:.82rem;color:#9fd0b4}
+.pk .go{margin-top:auto;padding-top:10px;font-size:.84rem;color:var(--gilt);letter-spacing:.04em}
+.faq{padding-block:clamp(64px,9vw,120px)}
+.faq .wrap{max-width:880px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-of-type{border-top:1px solid var(--line);margin-top:26px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 2px;font-family:var(--f-display);font-size:clamp(1.08rem,2.2vw,1.3rem);line-height:1.3}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:28px;height:28px;border:1px solid rgba(210,169,101,.55);border-radius:50%;position:relative;transition:transform .3s}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.2px;background:var(--gilt);transform:translate(-50%,-50%)}
+.faq summary i::after{transform:translate(-50%,-50%) rotate(90deg);transition:opacity .3s}
+.faq details[open] summary i::after{opacity:0}
+.faq .ans{padding:0 2px 22px;color:var(--stone-dim);max-width:68ch;line-height:1.65}
+.faq .ans b{color:var(--stone);font-weight:500}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Riviera Residence-də ödəniş şərtləri necədir?","acceptedAnswer":{"@type":"Answer","text":"10% ilkin ödəniş, qalan məbləğ 48 ay ərzində faizsiz hissə-hissə ödənilir. Tam ödənişdə xüsusi endirim var — məbləği satış ofisindən öyrənin."}},
+{"@type":"Question","name":"Riviera Residence harada yerləşir?","acceptedAnswer":{"@type":"Answer","text":"Bakıda, Sea Breeze kurortunda, Xəzər dənizinin sahilində. Kompleks üç blokdan ibarətdir; Riviera 1 dənizə ən yaxın blokdur."}},
+{"@type":"Question","name":"Riviera Residence-də hansı mənzillər var?","acceptedAnswer":{"@type":"Answer","text":"1, 2, 3 və 4 otaqlı mənzillər. Hər mənzilin sahəsi, otaq sayı və mənzərəsi saytdakı mərtəbə planlarında göstərilir."}},
+{"@type":"Question","name":"Mənzili necə rezerv edə bilərəm?","acceptedAnswer":{"@type":"Answer","text":"Saytda bəyəndiyiniz mənzili seçin və WhatsApp ilə satış ofisinə yazın — rezerv və növbəti addımları sizə izah edəcəyik."}}
+]}</script>
+<script id="pf-js">
+(function(){
+  const L=(window.__lang||"az").slice(0,2),T=(a,r,e)=>L==="ru"?r:L==="en"?e:a;
+  const ORD={1:"-ci",2:"-ci",3:"-cü",4:"-cü",5:"-ci",6:"-cı",7:"-ci",8:"-ci",9:"-cu",10:"-cu",11:"-ci",12:"-ci"};
+  const flTxt=f=>T(`${f}${ORD[f]||""} mərtəbə`,`${f} этаж`,`Floor ${f}`);
+  const rmTxt=r=>T(`${r} otaq`,`${r}-комн.`,`${r}-room`);
+  const m2=n=>(+n).toFixed(1).replace(".",L==="en"?".":",")+" m²";
+  // 1) hero: the offer in one line
+  const sub=document.querySelector(".hero .sub");
+  if(sub&&!sub.querySelector(".offerline")){const o=document.createElement("div");o.className="offerline";
+    o.innerHTML=T('<span><b>10%</b> ilkin ödəniş</span><span><b>48 ay</b> faizsiz</span><span>Tam ödənişdə <b>xüsusi endirim</b></span>',
+                  '<span><b>10%</b> первый взнос</span><span><b>48 мес.</b> без процентов</span><span><b>Спецскидка</b> при полной оплате</span>',
+                  '<span><b>10%</b> down payment</span><span><b>48 months</b> interest-free</span><span><b>Special discount</b> for full payment</span>');
+    const facts=sub.querySelector(".facts");sub.insertBefore(o,facts||null);}
+  // 2) selected apartments + 3) FAQ
+  const explore=document.getElementById("explore"),contact=document.getElementById("contact");if(!explore)return;
+  const pk=document.createElement("section");pk.className="picks";pk.id="picks";
+  pk.innerHTML=`<div class="wrap"><div class="eyebrow">${T("Seçilmiş mənzillər","Избранные квартиры","Featured apartments")}</div><h2>${T("Bu həftənin <em>ən yaxşı</em> təklifləri","Лучшие <em>предложения</em> недели","This week's <em>best</em> picks")}</h2><div class="pk-grid" id="pkGrid"></div></div>`;
+  explore.parentNode.insertBefore(pk,explore);
+  const fq=document.createElement("section");fq.className="faq";fq.id="faq";
+  const QA=[
+    [T("Ödəniş şərtləri necədir?","Какие условия оплаты?","What are the payment terms?"),
+     T("<b>10% ilkin ödəniş</b>, qalan məbləğ <b>48 ay ərzində faizsiz</b> hissə-hissə ödənilir. Tam ödənişdə <b>xüsusi endirim</b> var — məbləğini satış ofisindən öyrənin. Saytdakı kalkulyatorla aylıq ödənişi hər mənzil üçün hesablaya bilərsiniz.",
+       "<b>Первый взнос 10%</b>, остаток — <b>в рассрочку на 48 месяцев без процентов</b>. При полной оплате действует <b>специальная скидка</b> — её размер уточняйте в отделе продаж. Ежемесячный платёж по каждой квартире можно рассчитать в калькуляторе на сайте.",
+       "<b>10% down payment</b>, the rest in <b>48 interest-free monthly instalments</b>. Paying in full gets a <b>special discount</b> — ask the sales office for the amount. The calculator on this site shows the monthly payment for every apartment.")],
+    [T("Riviera harada yerləşir?","Где находится Riviera?","Where is Riviera?"),
+     T("Bakıda, <b>Sea Breeze</b> kurortunda, Xəzər dənizinin sahilində. Kompleks üç blokdan ibarətdir, <b>Riviera 1</b> dənizə ən yaxın blokdur. Hovuz, çimərlik zonası və bulvar kompleksin yanındadır.",
+       "В Баку, на курорте <b>Sea Breeze</b>, на берегу Каспийского моря. Комплекс состоит из трёх корпусов, <b>Riviera 1</b> — ближайший к морю. Бассейн, пляжная зона и бульвар — рядом.",
+       "In Baku, at the <b>Sea Breeze</b> resort on the Caspian shore. The complex has three buildings; <b>Riviera 1</b> is closest to the sea. The pool, beach area and boulevard are right next to it.")],
+    [T("Hansı mənzillər var?","Какие квартиры есть?","What apartments are available?"),
+     T(`<b>1, 2, 3 və 4 otaqlı</b> mənzillər, sahəsi <b>__MIN__–__MAX__ m²</b>. Hər mənzilin otaq sayı, sahəsi və pəncərələrin mənzərəsi mərtəbə planlarında göstərilir.`,
+       `Квартиры с <b>1, 2, 3 и 4 комнатами</b>, площадью <b>__MIN__–__MAX__ м²</b>. Количество комнат, площадь и вид из окон каждой квартиры показаны на поэтажных планах.`,
+       `<b>1, 2, 3 and 4-room</b> apartments from <b>__MIN__ to __MAX__ m²</b>. The floor plans show every apartment's rooms, area and view.`)],
+    [T("Mənzili necə rezerv edə bilərəm?","Как забронировать квартиру?","How do I reserve an apartment?"),
+     T("Saytda bəyəndiyiniz mənzili seçin və <b>WhatsApp</b> ilə yazın — mənzilin nömrəsi mesaja özü əlavə olunur. Satış ofisi rezerv və növbəti addımları sizə izah edəcək.",
+       "Выберите квартиру на сайте и напишите нам в <b>WhatsApp</b> — номер квартиры добавится в сообщение автоматически. Отдел продаж расскажет о брони и следующих шагах.",
+       "Pick an apartment on the site and message us on <b>WhatsApp</b> — its number is added to the message for you. The sales office will explain the reservation and next steps.")],
+    [T("Mənzilləri yerində görmək olar?","Можно посмотреть вживую?","Can I visit in person?"),
+     T("Bəli. Satış ofisinə gəlin, planları və uyğun mənzilləri birlikdə nəzərdən keçirək. Görüş üçün <b>WhatsApp</b>-a yazın və ya <b>*0747</b>-yə zəng edin.",
+       "Да. Приезжайте в офис продаж — вместе подберём подходящие квартиры. Для встречи напишите в <b>WhatsApp</b> или позвоните на <b>*0747</b>.",
+       "Yes. Visit the sales office and we will go through the plans and the right apartments together. Message us on <b>WhatsApp</b> or call <b>*0747</b> to book a visit.")]];
+  fq.innerHTML=`<div class="wrap"><div class="eyebrow">${T("Suallar","Вопросы","FAQ")}</div><h2>${T("Tez-tez verilən <em>suallar</em>","Частые <em>вопросы</em>","Frequently asked <em>questions</em>")}</h2>${QA.map((q,i)=>`<details${i===0?" open":""}><summary>${q[0]}<i></i></summary><div class="ans">${q[1]}</div></details>`).join("")}</div>`;
+  if(contact)contact.parentNode.insertBefore(fq,contact);
+  const IMG=["r3.webp","r11.webp","r10.webp","r1.webp"];
+  function build(){
+    if(typeof BLK==="undefined"||typeof U!=="function")return false;
+    if(!BLK[2]||!BLK[2].length)return false;
+    const all=[];for(const b of [1,2,3])for(const F of BLK[b])for(const u of F.units){const x=U(u);if(x.s==="free"&&x.n>=30)all.push({...x,b,f:F.f});}
+    if(!all.length)return false;
+    const ns=all.map(x=>+(x.t||x.n));const mn=Math.floor(Math.min(...ns)),mx=Math.ceil(Math.max(...ns));
+    fq.querySelectorAll(".ans").forEach(a=>{a.innerHTML=a.innerHTML.replace("__MIN__",mn).replace("__MAX__",mx);});
+    const vw=(x)=>window.rivView?window.rivView(x.b,x.u):"";const direct=x=>/birbaşa|прямым|direct/i.test(vw(x));
+    const used=new Set(),ub=new Set(),take=(arr,tag)=>{const ok=arr.filter(y=>!used.has(y.b+"-"+y.u));const x=ok.find(y=>!ub.has(y.b))||ok[0];if(x){used.add(x.b+"-"+x.u);ub.add(x.b);x.tag=tag;}return x;};
+    const P=[
+      take(all.filter(x=>x.b===1&&direct(x)).sort((a,b)=>b.f-a.f||b.n-a.n),T("Birbaşa dəniz","Прямо на море","Front-row sea view")),
+      take(all.filter(x=>x.r>=3).sort((a,b)=>b.n-a.n),T("Ən geniş","Самая просторная","Most spacious")),
+      take(all.filter(x=>x.r===2&&x.f>=6).sort((a,b)=>(direct(b)-direct(a))||b.f-a.f),T("Ailə üçün","Для семьи","For families")),
+      take(all.filter(x=>x.r===1).sort((a,b)=>a.n-b.n),T("Başlanğıc üçün","Для старта","Starter home"))].filter(Boolean);
+    const g=document.getElementById("pkGrid");g.innerHTML="";
+    P.forEach((x,i)=>{const c=document.createElement("button");c.type="button";c.className="pk";
+      const v=vw(x);
+      c.innerHTML=`<div class="ph"><img src="${IMG[i%IMG.length]}" alt="" loading="lazy" width="800" height="600"><span class="tag">${x.tag}</span></div>
+        <div class="bd"><span class="bl">Riviera ${x.b} · ${flTxt(x.f)}</span><span class="tt">№ ${x.u}</span>
+        <span class="mt"><span><b>${rmTxt(x.r)}</b></span><span><b>${m2(x.t||x.n)}</b></span></span>${v?`<span class="vw">${v}</span>`:""}
+        <span class="go">${T("Planda bax →","Смотреть на плане →","View on the plan →")}</span></div>`;
+      c.onclick=()=>{try{const tb=document.querySelector(`.blocks button[data-blk="${x.b}"]`);if(tb)tb.click();setTimeout(()=>{if(typeof setFloor==="function")setFloor(x.f,false);setTimeout(()=>{if(typeof openDrawer==="function")openDrawer(x.u);},250);
+        const pb=document.getElementById("planbox")||explore;scrollTo({top:scrollY+pb.getBoundingClientRect().top-80,behavior:"smooth"});},150);}catch(e){}};
+      g.append(c);});
+    return true;}
+  let n=0;const t=setInterval(()=>{if(build()||++n>40){clearInterval(t);setTimeout(build,3500);}},250);
+  addEventListener("rivstate",build);
+})();
+</script>
 </body>
 </html>
