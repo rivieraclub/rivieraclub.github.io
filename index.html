@@ -668,6 +668,13 @@ function showTip(u, x, y){
 }
 function hot(u, on){ document.querySelectorAll(`#explore [data-u="${u}"]`).forEach(n=>n.classList.toggle("hot",on)); }
 
+/* dəniz tərəfi sağda: plan SVG atributu ilə 180° çevrilir (CSS transform yox — Safari-də yazılar itirdi); nömrələr düz qalır */
+function seaRot(svg,F,VB,labG){ const [vx,vy,vw,vh]=F.vb, Cx=vx+vw/2, Cy=vy+vh/2;
+  const g=el("g",{transform:`rotate(180 ${Cx} ${Cy})`},1);
+  [...svg.childNodes].forEach(n=>{ if(n!==labG && n.nodeName!=="defs") g.append(n); });
+  svg.insertBefore(g, labG||null);
+  if(labG) labG.querySelectorAll("text").forEach(t=>{ const x=+t.getAttribute("x"), y=+t.getAttribute("y"), cy=+t.dataset.cy; t.setAttribute("x",2*Cx-x); t.setAttribute("y",2*Cy-2*cy+y); });
+  svg.setAttribute("viewBox",[2*Cx-VB[0]-VB[2],2*Cy-VB[1]-VB[3],VB[2],VB[3]].join(" ")); }
 function buildPlan(anim=true){
   const F = byF[cur], [vx,vy,vw,vh] = F.vb;
   const sc = $("#scroller"); sc.innerHTML="";
@@ -694,14 +701,14 @@ function buildPlan(anim=true){
     p.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openDrawer(u.u);} });
     s.append(p);
     const [cx,cy] = centroid(u.polys);
-    const t = el("text",{x:cx,y:cy+5,class:`ulabel${u.s==="sold"?" sold":""}`,"data-u":u.u,"data-r":u.r,"data-s":u.s},1); t.textContent = u.u;
+    const t = el("text",{x:cx,y:cy+5,"data-cy":cy,class:`ulabel${u.s==="sold"?" sold":""}`,"data-u":u.u,"data-r":u.r,"data-s":u.s},1); t.textContent = u.u;
     const fz = blk!==1 ? fs : 15;
     if(blk!==1){ t.setAttribute("style",`font-size:${fs}px;stroke-width:${fs*.28}px`); t.setAttribute("y",cy+fs*.35); }
     lab.append(t);
     const mk_=editMark(u.k); if(mk_){ const ts=el("tspan",{class:"emk "+mk_,dx:"3"},1); ts.textContent = mk_==="pend"?"✎":"✓"; t.append(ts); }
-    if(u.s!=="free"){ t.setAttribute("y", cy - fz*.15); const t2=el("text",{x:cx,y:cy+fz*.95,class:`ulabel st ${u.s}`,"data-u":u.u,"data-r":u.r,"data-s":u.s},1); t2.textContent = (u.s==="pend"?"TEZLİKLƏ":STXT[u.s].toLocaleUpperCase("az")); t2.setAttribute("style",`font-size:${fz*.68}px;stroke-width:${fz*.25}px`); lab.append(t2); }
+    if(u.s!=="free"){ t.setAttribute("y", cy - fz*.15); const t2=el("text",{x:cx,y:cy+fz*.95,"data-cy":cy,class:`ulabel st ${u.s}`,"data-u":u.u,"data-r":u.r,"data-s":u.s},1); t2.textContent = (u.s==="pend"?"TEZLİKLƏ":STXT[u.s].toLocaleUpperCase("az")); t2.setAttribute("style",`font-size:${fz*.68}px;stroke-width:${fz*.25}px`); lab.append(t2); }
   });
-  s.append(lab); sc.append(s); if(typeof applyZoom==="function") applyZoom(); if(SHAPE && SHAPE.blk===blk && SHAPE.f===cur) drawShape(s);
+  s.append(lab); if(!(SHAPE && SHAPE.blk===blk && SHAPE.f===cur)) seaRot(s,F,VB,lab); sc.append(s); if(typeof applyZoom==="function") applyZoom(); if(SHAPE && SHAPE.blk===blk && SHAPE.f===cur) drawShape(s);
   const box=$("#planbox"); if(anim){ box.classList.remove("swap"); void box.offsetWidth; box.classList.add("swap"); }
 
   const ul = $("#ulist"); ul.innerHTML="";
@@ -752,6 +759,7 @@ function openDrawer(num){
   const mask = el("path",{d:`M${vb[0]-5},${vb[1]-5}h${vb[2]+10}v${vb[3]+10}h-${vb[2]+10}Z`+pathD(u.polys),"fill-rule":"evenodd",fill:"rgba(16,27,33,.72)"},1);
   const ol = el("path",{d:pathD(u.polys),fill:"none","stroke-width":3},1); ol.style.stroke = TCOL[u.r];
   z.append(mask, ol);
+  seaRot(z,F,vb,null);
   const zb=$("#dr-zoom"); zb.innerHTML=""; zb.append(z);
   $("#dr-specs").innerHTML = `
     <div><dt>Ümumi sahə</dt><dd>${fmt(u.t)}<small>m²</small></dd></div>
@@ -3312,8 +3320,6 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
 </script>
 <style id="seaside-css">
 /* planlar 180° çevrilib: dəniz tərəfi sağda (mənzil nömrələri düz qalır) */
-#planbox svg,#dr-zoom svg{transform:rotate(180deg)}
-#planbox svg text{transform-box:fill-box;transform-origin:center;transform:rotate(180deg)}
 #planbox .seamark{position:absolute;right:0;top:0;height:62%;width:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;z-index:2;
   background:linear-gradient(90deg,rgba(47,111,134,0),rgba(47,111,134,.55));color:#e9f4f6}
 #planbox .seamark b{writing-mode:vertical-rl;font:500 .66rem/1 var(--f-body);letter-spacing:.32em;text-transform:uppercase}
