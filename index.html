@@ -3310,5 +3310,20 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
   addEventListener("rivstate",build);
 })();
 </script>
+<style id="seaside-css">
+/* planlar 180° çevrilib: dəniz tərəfi sağda (mənzil nömrələri düz qalır) */
+#planbox svg,#dr-zoom svg{transform:rotate(180deg)}
+#planbox svg text{transform-box:fill-box;transform-origin:center;transform:rotate(180deg)}
+#planbox .seamark{position:absolute;right:0;top:0;height:62%;width:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,rgba(47,111,134,0),rgba(47,111,134,.55));color:#e9f4f6}
+#planbox .seamark b{writing-mode:vertical-rl;font:500 .66rem/1 var(--f-body);letter-spacing:.32em;text-transform:uppercase}
+#planbox .seamark svg{width:18px;height:18px;transform:none!important}
+</style>
+<script id="seaside-js">
+(function(){const L=(window.__lang||"az").slice(0,2);const t=L==="ru"?"Море":L==="en"?"Sea":"Dəniz";
+ const pb=document.getElementById("planbox");if(!pb||pb.querySelector(".seamark"))return;const m=document.createElement("div");m.className="seamark";m.setAttribute("aria-hidden","true");
+ const w='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>';
+ m.innerHTML=w+"<b>"+t+"</b>"+w;pb.append(m);})();
+</script>
 </body>
 </html>
