@@ -296,7 +296,7 @@ pool(-150,-176,-98,-161);
  for(const[x,z,l,ry]of[[-455,-150,30,1.57],[-330,-110,34,0],[-440,-50,26,1.57],[150,-420,44,.4],[-100,-470,36,-.3]]){E.add('hull',hullG,white,mx(x,-1.1,z,ry,3.4,2.6,l/2));E.add('hull2',BOX,white,mx(x,1.6,z,ry,5,.9,l*.62));E.add('cab',BOX,M.dark,mx(x,2.4,z,ry,4.4,.9,l*.5));E.add('hull2',BOX,white,mx(x,3.3,z,ry,4.2,.5,l*.36))}
  const cmtN=std(0xffffff,.25,.5);const proof=new T.ConeGeometry(.74,1,4).rotateY(Math.PI/4).translate(0,.5,0),pd=std(0x2c2e31,.5,.3);for(let i=0;i<7;i++){const z=-158+i*19.5;E.add('pav',BOX,M.dark,mx(-296.5,2.2,z,0,11,4.4,13));E.add('pavr',proof,pd,mx(-296.5,4.4,z,0,12.6,3.4,14.6))}
  const g=new T.Group(),lm=(q=>(night.push([q,0,.32]),q))(std(0xf2efe8,.9,0,{emissive:0xffa050,emissiveIntensity:0})),lp=(q=>(night.push([q,.2,6]),q))(std(0xfff0d8,.4,0,{emissive:0xffd9a0,emissiveIntensity:.2}));
- g.add(new T.Mesh(new T.CylinderGeometry(3,4.6,24,24).translate(0,12,0),lm),new T.Mesh(new T.CylinderGeometry(4.4,3.8,1.4,24).translate(0,24.6,0),lm),new T.Mesh(new T.CylinderGeometry(2.2,2.2,3.6,16).translate(0,27.2,0),lp),new T.Mesh(new T.ConeGeometry(3.4,3,16).translate(0,30.5,0),std(0x5b4a3e,.8)));g.position.set(-493,0,-197);g.children.forEach(c=>c.castShadow=true);env.add(g);
+ g.add(new T.Mesh(new T.CylinderGeometry(3,4.6,24,24).translate(0,12,0),lm),new T.Mesh(new T.CylinderGeometry(4.4,3.8,1.4,24).translate(0,24.6,0),lm),new T.Mesh(new T.CylinderGeometry(2.2,2.2,3.6,16).translate(0,27.2,0),lp),new T.Mesh(new T.ConeGeometry(3.4,3,16).translate(0,30.5,0),std(0x5b4a3e,.8)));g.position.set(-505.5,0,-151);g.children.forEach(c=>c.castShadow=true);env.add(g);
  for(const r of[[-383,-477,-370,-379],[-383,-495,-230,-481]])gC.slab(poly(RT(...r)),-3,5,cRock);
  const rock=new T.IcosahedronGeometry(1,0),rkM=std(0xffffff,1,0,{flatShading:true}),rocks=(a,b,x,z,y,d=11)=>{const n=Math.round((x-a)*(z-b)/d);for(let i=0;i<n;i++){const s=rr(1.2,2.6);E.add('rock',rock,rkM,mx(rr(a,x),y+rr(-.6,.4),rr(b,z),rr(0,6),s,s*.7,s),gc.setHSL(.09,.05,rr(.38,.62)))}};
  for(const[a,b,x,z]of[[-385,-479,-368,-379],[-385,-497,-228,-479]])rocks(a,b,x,z,2);
@@ -313,11 +313,11 @@ pool(-150,-176,-98,-161);
  /* Lighthouse restaurant (from the renders): red-brick two-part hall with dark standing-seam roofs and a white cornice, beside the lighthouse */
  {const brick=lampLit(std(0x9a4b3c,.92)),roofM=std(0x4d4146,.45,.5,{side:T.DoubleSide}),wht=lampLit(std(0xece6dc,.8)),pg3=new T.BufferGeometry();
   pg3.setAttribute('position',new T.Float32BufferAttribute([-.5,0,-.5,.5,0,-.5,.5,1,0,-.5,0,-.5,.5,1,0,-.5,1,0,.5,0,.5,-.5,0,.5,-.5,1,0,.5,0,.5,-.5,1,0,.5,1,0,-.5,0,.5,-.5,0,-.5,-.5,1,0,.5,0,-.5,.5,0,.5,.5,1,0],3));pg3.computeVertexNormals();
-  for(const[z,w,h,l,rh]of[[-223,13,9.5,34,2.6],[-254,12,5.6,28,3]]){E.add('rb',BOX,brick,mx(-494,h/2,z,0,w,h,l));E.add('rw',BOX,wht,mx(-494,h-.3,z,0,w+.5,.8,l+.5));E.add('rw',BOX,wht,mx(-494,.5,z,0,w+.3,1,l+.3));E.add('rr',pg3,roofM,mx(-494,h+.1,z,Math.PI/2,l+.6,rh,w+.7));
-   for(const q of[-.3,.25])E.add('rw',BOX,wht,mx(-494+w*.22,h+rh*.9,z+l*q,0,1.4,2.6,1.4));
-   const n=Math.round(l/4.6);for(let i=0;i<n;i++)for(const sd of[-1,1])for(const y of h>7?[2.5,6.7]:[2.7])E.add('rwin',BOX,M.dark,mx(-494+sd*w/2,y,z-l/2+(i+.5)*l/n,0,.3,h>7?2.9:3.5,2.3))}
-  E.add('rcan',BOX,M.dark,mx(-485,4.7,-223,0,5.5,.3,21));for(let i=0;i<4;i++)E.add('rw',BOX,wht,mx(-483,2.35,-231+i*5.4,0,.7,4.7,.7));
-  for(let z=-266;z<-206;z+=7)pb(-486.2,z,rr(.7,1));for(let z=-262;z<-208;z+=4)E.add('car',BOX,cmtN,mx(-481.5,.72,z,1.5708,1.85,.75,4.5),gc.setHSL(0,0,rr(.5,.95)))}
+  for(const[x,w,h,l,rh]of[[-528,13,9.5,34,2.6],[-559,12,5.6,28,3]]){const z=-151;E.add('rb',BOX,brick,mx(x,h/2,z,0,l,h,w));E.add('rw',BOX,wht,mx(x,h-.3,z,0,l+.5,.8,w+.5));E.add('rw',BOX,wht,mx(x,.5,z,0,l+.3,1,w+.3));E.add('rr',pg3,roofM,mx(x,h+.1,z,0,l+.6,rh,w+.7));
+   for(const q of[-.3,.25])E.add('rw',BOX,wht,mx(x+l*q,h+rh*.9,z+w*.22,0,1.4,2.6,1.4));
+   const n=Math.round(l/4.6);for(let i=0;i<n;i++)for(const sd of[-1,1])for(const y of h>7?[2.5,6.7]:[2.7])E.add('rwin',BOX,M.dark,mx(x-l/2+(i+.5)*l/n,y,z+sd*w/2,0,2.3,h>7?2.9:3.5,.3))}
+  E.add('rcan',BOX,M.dark,mx(-528,4.7,-142,0,21,.3,5.5));for(let i=0;i<4;i++)E.add('rw',BOX,wht,mx(-536+i*5.4,2.35,-140,0,.7,4.7,.7));
+  for(let x=-571;x<-511;x+=7)pb(x,-138,rr(.7,1));for(let x=-567;x<-513;x+=4)E.add('car',BOX,cmtN,mx(x,.72,-133,0,1.85,.75,4.5),gc.setHSL(0,0,rr(.5,.95)))}
  /* Nikki Beach */
  gC.slab(poly(RT(476,-553,593,-454)),-3,4.2,cStone);gC.slab(poly(RT(500,-456,580,-300)),-3,4.2,cStone);pool(505,-540,565,-500,1.26);res(RT(500,-490,570,-467),1.2,8.2,'white');
  const cab=std(0xfbf8f0,.8);for(let i=0;i<8;i++)for(const x of[483,586]){E.add('cab3',BOX,cab,mx(x,2.5,-545+i*11,0,5,2.6,5))}for(let z=-450;z<-320;z+=12){pp(506,z,1.1);pp(574,z,1.1)}
