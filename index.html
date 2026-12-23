@@ -2581,12 +2581,26 @@ const drc=document.querySelector("#drawer .dr-cta");if(CALLBACK_ON&&drc){const b
 </script>
 
 <style id="hv-scroll">
+.hero .hero-dusk{display:none!important} /* qaralma söndürüldü */
+@media (max-width:760px){ /* iPhone: yığcam panel, Safari panelinin üstündə, dəniz görünür */
+  .hero .sub{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important;padding:11px 12px!important;gap:10px!important}
+  .hero .sub .offerline{flex-wrap:nowrap;gap:4px}
+  .hero .sub .offerline span{font-size:.58rem;letter-spacing:0;padding:4px 7px;white-space:nowrap}
+  .hero .facts b{font-size:1.3rem!important}.hero .facts span{font-size:.55rem;margin-top:3px}
+  .hero .hcta .btn{padding:.55em .5em!important;font-size:.64rem!important}
+  .hero .dn{height:40px!important;width:min(280px,76vw)!important;margin-bottom:8px!important}.hero .dn button{font-size:.64rem!important}
+}
+@media (max-width:360px){.hero .sub .offerline{flex-wrap:wrap}}
 .hero .dn,.hero .sub{will-change:opacity,transform,filter;opacity:calc(1 - var(--hp,0));transform:translateY(calc(var(--hp,0) * 26px)) scale(calc(1 - var(--hp,0) * .04));filter:blur(calc(var(--hp,0) * 8px))}
 .hero[data-hp-off] .dn,.hero[data-hp-off] .sub{visibility:hidden;pointer-events:none}
 </style>
 <script id="hv-scroll-js">
 (function(){const hero=document.querySelector(".hero");if(!hero)return;let raf=0;
-  function up(){raf=0;const p=Math.min(1,Math.max(0,scrollY/(innerHeight*.32)));const e=p*p*(3-2*p);
+  function absTop(el){let t=0;while(el){t+=el.offsetTop;el=el.offsetParent}return t}
+  function up(){raf=0;
+    /* phone: the panel sits low in the hero, so it starts fading only once it reaches the top bar (it used to vanish before it was read) */
+    let st=0;if(innerWidth<=760){const f=hero.querySelector(".dn")||hero.querySelector(".sub"),nav=document.querySelector(".nav");if(f)st=Math.max(0,absTop(f)-(nav?nav.offsetHeight:0)-12);}
+    const p=Math.min(1,Math.max(0,(scrollY-st)/(innerHeight*.32)));const e=p*p*(3-2*p);
     hero.style.setProperty("--hp",e.toFixed(3));if(e>=.99)hero.setAttribute("data-hp-off","");else hero.removeAttribute("data-hp-off");}
   addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(up)},{passive:true});up();})();
 </script>
