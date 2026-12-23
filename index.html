@@ -3325,5 +3325,43 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
  const w='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>';
  m.innerHTML=w+"<b>"+t+"</b>"+w;pb.append(m);})();
 </script>
+<style id="v3d-css">
+/* 3D görüntü: "Mənzil seçimi" bölməsində açılan 3D model (3d/ qovluğu). Mərtəbəyə basanda saytın öz planı açılır. */
+#explore .blocks{overflow-y:hidden}
+.blocks .b3btn{margin-left:auto;align-self:center;flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;padding:9px 18px;margin-bottom:1px;border:1px solid var(--gilt);color:var(--gilt);font-family:var(--f-body);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;background:rgba(210,169,101,.08);transition:background .2s,color .2s}
+.blocks .b3btn:hover,.blocks .b3btn[aria-pressed="true"]{background:var(--gilt);color:#16242c}
+.blocks .b3btn svg{width:17px;height:17px}
+.b3d{display:none;position:relative;margin-top:18px;height:min(74vh,760px);min-height:420px;border:1px solid var(--line);background:#12171d;overflow:hidden;scroll-margin-top:110px}
+.b3d.on{display:block}
+.b3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.b3d .b3x{position:absolute;right:12px;top:12px;z-index:2;padding:9px 16px;border:1px solid var(--line);background:rgba(15,26,32,.88);color:var(--stone);font-family:var(--f-body);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.b3d .b3x:hover{border-color:var(--gilt);color:var(--gilt)}
+.b3d.full.on{position:fixed;inset:0;z-index:100000;height:auto;min-height:0;margin:0;border:0}html.b3lock,html.b3lock body{overflow:hidden}
+@media(max-width:900px){.blocks .b3btn{padding:9px 13px;margin-left:10px;letter-spacing:.12em}}
+</style>
+<script id="v3d-js">
+(function(){var bl=document.querySelector("#explore .blocks"),board=document.querySelector("#explore .board");if(!bl||!board||document.getElementById("b3btn"))return;
+ if(!window.WebGLRenderingContext||!window.DecompressionStream)return;
+ var L=(window.__lang||"az").slice(0,2),TX={az:["3D görüntü","Bağla","Riviera 3D görüntü"],ru:["3D вид","Закрыть","Riviera 3D"],en:["3D view","Close","Riviera 3D view"]}[L]||["3D görüntü","Bağla","Riviera 3D görüntü"];
+ var btn=document.createElement("button");btn.type="button";btn.id="b3btn";btn.className="b3btn";btn.setAttribute("aria-pressed","false");
+ btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>'+TX[0];bl.appendChild(btn);
+ var box,fr,x;
+ function mob(){return innerWidth<=900}
+ function isFull(){return box&&box.classList.contains("full")}
+ function curB(){var s=bl.querySelector('[data-blk][aria-selected="true"]');return s?+s.dataset.blk:0}
+ function api(){try{return fr.contentWindow.__hb}catch(e){}}
+ function mk(b){var full=mob();box=document.createElement("div");box.className="b3d"+(full?" full":"");box.id="b3d";fr=document.createElement("iframe");fr.title=TX[2];fr.src="3d/?l="+L+(b?"&b="+b:"");fr.setAttribute("allow","fullscreen");
+  x=document.createElement("button");x.type="button";x.className="b3x";x.textContent="✕ "+TX[1];x.onclick=function(){hide(1)};box.appendChild(fr);box.appendChild(x);full?document.body.appendChild(box):board.parentNode.insertBefore(box,board)}
+ function show(b){if(!box)mk(b);else{var a=api();a&&a.pick(b,0,!0)}box.classList.add("on");btn.setAttribute("aria-pressed","true");
+  if(isFull())document.documentElement.classList.add("b3lock");else box.scrollIntoView({block:"center",behavior:"smooth"})}
+ function hide(f){if(!box)return;box.classList.remove("on");btn.setAttribute("aria-pressed","false");document.documentElement.classList.remove("b3lock");f&&btn.focus({preventScroll:!0})}
+ btn.onclick=function(){box&&box.classList.contains("on")?hide(1):show(curB())};
+ addEventListener("keydown",function(e){e.key==="Escape"&&box&&box.classList.contains("on")&&isFull()&&hide(1)});
+ /* 3D-dən çağırılır: bina b, mərtəbə f. Satışda olmayan mərtəbədə (1 və 12) sayt özü "Tezliklə" bildirişi göstərir. */
+ window.__hb3d={floor:function(b,f){if(typeof setBlock!=="function"||typeof setFloor!=="function")return;
+  var soon=typeof NOT_ON_SALE!=="undefined"&&NOT_ON_SALE.includes(f);if(curB()!==b)setBlock(b);setFloor(f);if(soon)return;
+  if(isFull())hide();var pb=document.getElementById("planbox");pb&&setTimeout(function(){scrollTo({top:scrollY+pb.getBoundingClientRect().top-120,behavior:"smooth"})},60)}};
+})();
+</script>
 </body>
 </html>
