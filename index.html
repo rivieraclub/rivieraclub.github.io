@@ -3377,10 +3377,12 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
  function hide(f){if(!box)return;box.classList.remove("on");btn.setAttribute("aria-pressed","false");document.documentElement.classList.remove("b3lock");f&&btn.focus({preventScroll:!0})}
  btn.onclick=function(){box&&box.classList.contains("on")?hide(1):show(curB())};
  addEventListener("keydown",function(e){e.key==="Escape"&&box&&box.classList.contains("on")&&isFull()&&hide(1)});
- /* 3D-dən çağırılır: bina b, mərtəbə f. Satışda olmayan mərtəbədə (1 və 12) sayt özü "Tezliklə" bildirişi göstərir. */
- window.__hb3d={floor:function(b,f){if(typeof setBlock!=="function"||typeof setFloor!=="function")return;
-  var soon=typeof NOT_ON_SALE!=="undefined"&&NOT_ON_SALE.includes(f);if(curB()!==b)setBlock(b);setFloor(f);if(soon)return;
-  if(isFull())hide();var pb=document.getElementById("planbox");pb&&setTimeout(function(){scrollTo({top:scrollY+pb.getBoundingClientRect().top-120,behavior:"smooth"})},60)}};
+ /* 3D-dən çağırılır. floor: mərtəbə seçiləndə saytın planını səssiz eyniləşdirir (plan 3D-nin öz üstündə açılır); satışda olmayan mərtəbədə (1 və 12) sayt özü "Tezliklə" bildirişi göstərir.
+    plan: saytın 2D planına keçir; unit: mənzilin kartını açır. */
+ function sync(b,f){if(typeof setBlock!=="function"||typeof setFloor!=="function")return false;if(curB()!==b)setBlock(b);setFloor(f);return!(typeof NOT_ON_SALE!=="undefined"&&NOT_ON_SALE.includes(f))}
+ function toPlan(){if(isFull())hide();var pb=document.getElementById("planbox");pb&&setTimeout(function(){scrollTo({top:scrollY+pb.getBoundingClientRect().top-120,behavior:"smooth"})},60)}
+ window.__hb3d={floor:function(b,f){sync(b,f)},plan:function(b,f){sync(b,f)&&toPlan()},
+  unit:function(b,f,u){if(!sync(b,f))return;toPlan();setTimeout(function(){typeof openDrawer==="function"&&openDrawer(u)},320)}};
 })();
 </script>
 </body>
