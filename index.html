@@ -3399,10 +3399,16 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
 .m3-top .x{flex:none;color:var(--stone);background:rgba(15,26,32,.6)}
 .m3-st{position:relative;flex:1 1 0;min-height:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .m3-z{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-.m3-z img{position:absolute;left:0;top:0;width:100%;height:100%;padding:12px 14px;object-fit:contain;opacity:0;transition:opacity .55s ease;filter:drop-shadow(0 26px 30px rgba(0,0,0,.42));pointer-events:none;-webkit-user-drag:none}
-.m3-z img.on{opacity:1}
+.m3-z img,.m3-z canvas{position:absolute;left:0;top:0;width:100%;height:100%;padding:12px 14px;object-fit:contain;opacity:0;transition:opacity .55s ease;filter:drop-shadow(0 26px 30px rgba(0,0,0,.42));pointer-events:none;-webkit-user-drag:none}
+.m3-z img.on,.m3-z canvas.on{opacity:1}
 .m3-chip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:7px 14px;border:1px solid rgba(210,169,101,.55);background:rgba(15,26,32,.82);color:var(--gilt);font-size:.76rem;letter-spacing:.1em;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
 .m3-chip.on{opacity:1}
+.m3-st.sp:active{cursor:grabbing}
+.m3-tn{position:absolute;bottom:0;width:48px;height:48px;padding:0;border:1px solid rgba(210,169,101,.45);background:rgba(15,26,32,.72);color:var(--gilt);display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.m3-tn[data-d="1"]{left:max(20px,env(safe-area-inset-left,0px))}.m3-tn[data-d="-1"]{right:max(20px,env(safe-area-inset-right,0px))}.m3-tn[data-d="-1"] svg{transform:scaleX(-1)}.m3-tn svg{width:22px;height:22px}
+.m3-tn[hidden]{display:none}
+.m3-h{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:9px 16px;background:rgba(15,26,32,.82);color:var(--stone);font-size:.9rem;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+.m3-h.on{opacity:1}
 .m3-ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--stone-dim);font-size:.9rem;pointer-events:none}
 .m3-ld[hidden]{display:none}
 .m3-bot{padding:12px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(20px,env(safe-area-inset-left,0px));width:min(560px,100%);margin:0 auto}
@@ -3412,9 +3418,9 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
 .m3-seg button[aria-pressed="true"]{background:var(--gilt);color:var(--ink)}
 .m3-n{margin:11px 0 0;display:grid;text-align:center;font-size:.9rem;line-height:1.45;color:var(--stone-dim)}
 .m3-n span{grid-area:1/1;visibility:hidden}.m3-n span.on{visibility:visible}  /* üç mətn eyni yerdə: hal dəyişəndə mənzil tərpənmir */
-@media (min-width:901px){.m3-bot{padding-bottom:26px}.m3-z img{padding:20px 40px}}
+@media (min-width:901px){.m3-bot{padding-bottom:26px}.m3-z img,.m3-z canvas{padding:20px 40px}.m3-tn[data-d="1"]{left:calc(50% - 260px)}.m3-tn[data-d="-1"]{right:calc(50% - 260px)}}
 @media (max-height:520px){.m3-n{display:none}.m3-top .eyebrow{display:none}}
-@media (prefers-reduced-motion:reduce){.m3,.m3-z img{transition:none}}
+@media (prefers-reduced-motion:reduce){.m3,.m3-z img,.m3-z canvas{transition:none}}
 </style>
 <script id="mz3d-js">
 (function(){
@@ -3425,57 +3431,80 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
     a2:[514,614,714,814,914,1014],    // 2 otaq, 70 m²
     a3:[515,715,915],                 // 3 otaq, 100,8 m²
     a4:[513,713,913]                  // 4 otaq, 125,3 m²
-  },DIR="mz3d/",ST=["bos","aciq","tund"];
+  },SPIN={a3:36},  // fırlanan plan: neçə bucaqdan çəkilib (a3-aciq-00.webp … a3-aciq-35.webp)
+  DIR="mz3d/",ST=["bos","aciq","tund"];
   const OF={};for(const p in PLANS)PLANS[p].forEach(k=>OF[k]=p);
-  const T={az:{b:"3D bax",x:"Bağla",s:["Divarsız","Açıq","Tünd"],c:"Dizayn nümunəsi",g:"Mənzilin görünüşü",l:"Yüklənir…",e:"Şəkil yüklənmədi. İnterneti yoxlayın.",r:n=>n+" otaq",f:n=>"Mərtəbə "+n,
+  const T={az:{b:"3D bax",x:"Bağla",s:["Divarsız","Açıq","Tünd"],c:"Dizayn nümunəsi",g:"Mənzilin görünüşü",l:"Yüklənir…",h:"Sürüşdürün, mənzil dönəcək",tl:"Sola fırlat",tr:"Sağa fırlat",e:"Şəkil yüklənmədi. İnterneti yoxlayın.",r:n=>n+" otaq",f:n=>"Mərtəbə "+n,
       n:["Mənzil daxili divarlarsız təhvil verilir. Narıncı xətlər planda göstərilən divarların yeridir.","Eyni mənzil, açıq tonlarda təmir və mebel ilə.","Eyni mənzil, tünd tonlarda təmir və mebel ilə."]},
-    ru:{b:"Смотреть в 3D",x:"Закрыть",s:["Без стен","Светлый","Тёмный"],c:"Пример дизайна",g:"Вид квартиры",l:"Загрузка…",e:"Изображение не загрузилось. Проверьте интернет.",r:n=>n+"-комнатная",f:n=>"Этаж "+n,
+    ru:{b:"Смотреть в 3D",x:"Закрыть",s:["Без стен","Светлый","Тёмный"],c:"Пример дизайна",g:"Вид квартиры",l:"Загрузка…",h:"Проведите, чтобы повернуть",tl:"Повернуть влево",tr:"Повернуть вправо",e:"Изображение не загрузилось. Проверьте интернет.",r:n=>n+"-комнатная",f:n=>"Этаж "+n,
       n:["Квартира передаётся без внутренних стен. Оранжевые линии показывают, где они проходят по плану.","Та же квартира с отделкой и мебелью в светлых тонах.","Та же квартира с отделкой и мебелью в тёмных тонах."]},
-    en:{b:"View in 3D",x:"Close",s:["No walls","Light","Dark"],c:"Design example",g:"Apartment view",l:"Loading…",e:"The picture did not load. Check the internet connection.",r:n=>n+(n>1?" rooms":" room"),f:n=>"Floor "+n,
+    en:{b:"View in 3D",x:"Close",s:["No walls","Light","Dark"],c:"Design example",g:"Apartment view",l:"Loading…",h:"Drag to turn the apartment",tl:"Turn left",tr:"Turn right",e:"The picture did not load. Check the internet connection.",r:n=>n+(n>1?" rooms":" room"),f:n=>"Floor "+n,
       n:["The apartment is handed over without inner walls. Orange lines mark where they stand on the plan.","The same apartment, finished and furnished in light tones.","The same apartment, finished and furnished in dark tones."]}}[(window.__lang||"az").slice(0,2)]||{};
   const unit=()=>{try{const u=byF[cur].units.find(x=>x.u===openUnit);return u?U(u):null}catch(e){return null}};
   // satılmış və hələ satışda olmayan mənzildə 3D yoxdur
   const planOf=u=>u&&(u.s==="free"||u.s==="res")?OF[u.k]:null;
   const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>';
+  const ar='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 5 0 1 1 5 4.6"/><path d="M12.4 13.6 9 16.6l3.4 3.2"/></svg>';
   let box,z,im,chip,ld,seg,note,plan="",key="",now=1,last=null;
   const V={x:0,y:0,k:1},P=new Map();
+  // ---- fırlatma: hər hal üçün N kadr, barmaq/mouse kadrı dəyişir
+  let cv,st,hint,tn,N=0,ang=0,shown=-1,job=0,vel=0,raf=0,seen=false;const F={},calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const cur0=()=>((Math.round(ang)%N)+N)%N,set=i=>F[plan+i]||(F[plan+i]=[]);
+  function near(i){const a=set(i),c=cur0();for(let d=0;d<=N/2;d++)for(const n of[(c+d)%N,(c-d+N)%N])if(a[n]&&a[n].ok)return a[n];return null}
+  function draw(i){const g=near(i);if(!g||cv[i].f===g)return;const c=cv[i];if(c.width!==g.naturalWidth||c.height!==g.naturalHeight){c.width=g.naturalWidth;c.height=g.naturalHeight}const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(g,0,0);c.f=g}
+  function turn(){draw(shown<0?now:shown);if(shown!==now)show()}
+  function load(i){const my=++job,a=set(i),c=cur0(),o=[];for(const s of[N,6,3,1])for(let d=0;d<N;d+=s){const n=(c+d)%N;if(!o.includes(n))o.push(n)}
+    let q=0;const next=()=>{while(q<o.length&&a[o[q]]&&a[o[q]].ok)q++;if(my!==job||q>=o.length)return;const n=o[q++],g=new Image();g.decoding="async";
+      g.onload=()=>{g.ok=1;a[n]=g;if(my===job){turn();if(!seen&&a.filter(Boolean).length>=12)tip()}next()};g.onerror=()=>{if(my===job&&n===cur0()&&shown!==i){ld.hidden=false;ld.textContent=T.e}next()};g.src=`${DIR}${plan}-${ST[i]}-${String(n).padStart(2,"0")}.webp`};
+    for(let k=0;k<6;k++)next()}
+  function tip(){seen=true;hint.classList.add("on");if(!calm&&!P.size)glide(3,()=>glide(-3))}
+  function touched(){hint.classList.remove("on");seen=true}
+  function glide(d,then){cancelAnimationFrame(raf);const a0=ang,t0=performance.now(),ms=calm?1:420+Math.abs(d)*40;const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/ms)),e=p<.5?2*p*p:1-2*(1-p)*(1-p);ang=a0+d*e;turn();if(p<1)raf=requestAnimationFrame(f);else then&&then()};raf=requestAnimationFrame(f)}
+  function coast(){cancelAnimationFrame(raf);vel=Math.max(-.03,Math.min(.03,vel));let t0=performance.now();const f=t=>{const dt=Math.min(40,t-t0);t0=t;ang+=vel*dt;vel*=Math.exp(-dt/260);turn();if(Math.abs(vel)>.0015)raf=requestAnimationFrame(f)};if(!calm&&Math.abs(vel)>.004)raf=requestAnimationFrame(f)}
   function put(){z.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.k})`}
   function clamp(){const w=z.parentNode.clientWidth,h=z.parentNode.clientHeight;V.x=Math.min(0,Math.max(w-w*V.k,V.x));V.y=Math.min(0,Math.max(h-h*V.k,V.y))}
   function zoom(m,cx,cy){const k=Math.min(4,Math.max(1,V.k*m));m=k/V.k;V.x=cx-(cx-V.x)*m;V.y=cy-(cy-V.y)*m;V.k=k;clamp();put()}
   function make(){
     box=document.createElement("div");box.className="m3";box.id="m3";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",T.g);
     box.innerHTML=`<div class="m3-top"><div><span class="eyebrow"></span><h3 class="m3-t"></h3></div><button class="x" type="button" aria-label="${T.x}">✕</button></div>
-      <div class="m3-st"><div class="m3-z">${ST.map((s,i)=>`<img alt="${T.s[i]}" draggable="false" decoding="async">`).join("")}</div><div class="m3-ld" role="status"></div><span class="m3-chip">${T.c}</span></div>
+      <div class="m3-st"><div class="m3-z">${ST.map((s,i)=>`<img alt="${T.s[i]}" draggable="false" decoding="async">`).join("")}${ST.map((s,i)=>`<canvas role="img" aria-label="${T.s[i]}"></canvas>`).join("")}</div><div class="m3-h">${T.h}</div><button class="m3-tn" type="button" data-d="1" aria-label="${T.tl}">${ar}</button><button class="m3-tn" type="button" data-d="-1" aria-label="${T.tr}">${ar}</button><div class="m3-ld" role="status"></div><span class="m3-chip">${T.c}</span></div>
       <div class="m3-bot"><div class="m3-seg" role="group" aria-label="${T.g}">${T.s.map((s,i)=>`<button type="button" data-i="${i}">${s}</button>`).join("")}</div><p class="m3-n" aria-live="polite">${T.n.map(t=>`<span>${t}</span>`).join("")}</p></div>`;
     document.body.append(box);
-    z=box.querySelector(".m3-z");im=[...z.querySelectorAll("img")];chip=box.querySelector(".m3-chip");ld=box.querySelector(".m3-ld");seg=[...box.querySelectorAll(".m3-seg button")];note=[...box.querySelectorAll(".m3-n span")];
+    z=box.querySelector(".m3-z");im=[...z.querySelectorAll("img")];cv=[...z.querySelectorAll("canvas")];hint=box.querySelector(".m3-h");tn=[...box.querySelectorAll(".m3-tn")];chip=box.querySelector(".m3-chip");ld=box.querySelector(".m3-ld");seg=[...box.querySelectorAll(".m3-seg button")];note=[...box.querySelectorAll(".m3-n span")];
     box.querySelector(".x").onclick=close;seg.forEach((b,i)=>b.onclick=()=>pick(i));
     im.forEach((g,i)=>{g.onload=()=>{g.dataset.ok=1;show()};g.onerror=()=>{if(i===now){ld.hidden=false;ld.textContent=T.e}}});
-    const st=box.querySelector(".m3-st"),at=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let tap=0,mv=0;
-    st.addEventListener("pointerdown",e=>{try{st.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,at(e));if(P.size===1)mv=0});
+    tn.forEach(b=>b.onclick=()=>{touched();glide(+b.dataset.d*N/8)});
+    st=box.querySelector(".m3-st");let vt=0;const at=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let tap=0,mv=0;
+    st.addEventListener("pointerdown",e=>{if(e.target.closest(".m3-tn"))return;cancelAnimationFrame(raf);vel=0;vt=performance.now();try{st.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,at(e));if(P.size===1)mv=0});
     st.addEventListener("pointermove",e=>{const a=P.get(e.pointerId);if(!a)return;const b=at(e);
-      if(P.size===1){mv+=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);if(V.k>1){V.x+=b[0]-a[0];V.y+=b[1]-a[1];clamp();put()}}
-      else{mv=99;const o=[...P].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1])||1,d1=Math.hypot(b[0]-o[0],b[1]-o[1]);zoom(d1/d0,(b[0]+o[0])/2,(b[1]+o[1])/2)}
+      if(P.size===1&&N){  // bir barmaq: üfüqi fırladır, böyüdüləndə şaquli sürüşdürür
+        const dx=b[0]-a[0],dy=b[1]-a[1],t=performance.now(),da=-dx*N/2/Math.min(st.clientWidth,760);mv+=Math.abs(dx)+Math.abs(dy);ang+=da;vel=vel*.6+.4*da/Math.max(4,t-vt);vt=t;if(mv>10)touched();turn();
+        if(V.k>1){V.y+=dy;clamp();put()}}
+      else if(P.size===1){mv+=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);if(V.k>1){V.x+=b[0]-a[0];V.y+=b[1]-a[1];clamp();put()}}
+      else{mv=99;const o=[...P].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1])||1,d1=Math.hypot(b[0]-o[0],b[1]-o[1]);if(N){V.x+=(b[0]-a[0])/2;V.y+=(b[1]-a[1])/2}zoom(d1/d0,(b[0]+o[0])/2,(b[1]+o[1])/2);vel=0}
       P.set(e.pointerId,b)});
-    const up=e=>{const had=P.delete(e.pointerId);if(!had||e.type!=="pointerup"||mv>10||P.size)return;const t=Date.now();
+    const up=e=>{const had=P.delete(e.pointerId);if(had&&N&&!P.size&&mv>10&&performance.now()-vt<60)coast();if(!had||e.type!=="pointerup"||mv>10||P.size)return;const t=Date.now();
       if(t-tap<320){tap=0;const[x,y]=at(e);if(V.k>1.05){V.k=1;V.x=V.y=0;put()}else zoom(2.2,x,y)}else tap=t};
     st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
     st.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0022),...at(e))},{passive:false});
     // Escape yalnız 3D-ni bağlayır, mənzil kartı açıq qalır; Tab pəncərənin içində qalır
     addEventListener("keydown",e=>{if(!box.classList.contains("on"))return;
       if(e.key==="Escape"){e.stopImmediatePropagation();close()}
-      else if(e.key==="Tab"){const f=[...box.querySelectorAll("button")],i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
+      else if(N&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();touched();glide(e.key==="ArrowLeft"?3:-3)}
+      else if(e.key==="Tab"){const f=[...box.querySelectorAll("button")].filter(b=>!b.hidden),i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
   }
   // köhnə hal yeni şəkil hazır olana qədər ekranda qalır, ona görə mənzil yerindən tərpənmir
-  function show(){const ok=im[now].dataset.ok;if(ok)im.forEach((g,i)=>g.classList.toggle("on",i===now));ld.hidden=!!ok||im.some(g=>g.classList.contains("on"));if(!ok)ld.textContent=T.l}
-  function pick(i){now=i;seg.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));chip.classList.toggle("on",i>0);note.forEach((n,j)=>n.classList.toggle("on",j===i));show()}
+  function show(){if(N){const g=set(now)[cur0()];if(g&&g.ok||shown===now){draw(now);shown=now;cv.forEach((c,i)=>c.classList.toggle("on",i===now))}ld.hidden=shown>=0;if(shown<0)ld.textContent=T.l;return}
+    const ok=im[now].dataset.ok;if(ok)im.forEach((g,i)=>g.classList.toggle("on",i===now));ld.hidden=!!ok||im.some(g=>g.classList.contains("on"));if(!ok)ld.textContent=T.l}
+  function pick(i){now=i;seg.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));chip.classList.toggle("on",i>0);note.forEach((n,j)=>n.classList.toggle("on",j===i));show();if(N)load(i)}
   function open3(){const u=unit(),p=planOf(u);if(!p)return;if(!box)make();
     box.querySelector(".eyebrow").textContent=`Riviera ${blk} · ${T.f(cur)}`;
     box.querySelector(".m3-t").innerHTML=`${u.u}<small>${T.r(u.r)} · ${fmt(u.t)} m²</small>`;
-    if(p!==plan){plan=p;im.forEach((g,i)=>{delete g.dataset.ok;g.classList.remove("on");g.src=`${DIR}${p}-${ST[i]}.webp`})}
+    if(p!==plan){plan=p;N=SPIN[p]||0;shown=-1;cv.forEach(c=>{c.classList.remove("on");c.f=null});im.forEach((g,i)=>{delete g.dataset.ok;g.classList.remove("on");if(N)g.removeAttribute("src");else g.src=`${DIR}${p}-${ST[i]}.webp`})}
+    cancelAnimationFrame(raf);ang=0;vel=0;seen=false;hint.classList.remove("on");st.classList.toggle("sp",!!N);tn.forEach(b=>b.hidden=!N);if(N&&shown>=0)draw(shown);
     key=u.k;V.k=1;V.x=V.y=0;put();P.clear();last=document.activeElement;pick(1);
     box.classList.add("on");document.documentElement.classList.add("b3lock");box.querySelector(".x").focus({preventScroll:true})}
-  function close(){if(!box||!box.classList.contains("on"))return;box.classList.remove("on");document.documentElement.classList.remove("b3lock");key="";last&&last.isConnected&&last.focus({preventScroll:true})}
+  function close(){if(!box||!box.classList.contains("on"))return;box.classList.remove("on");job++;cancelAnimationFrame(raf);document.documentElement.classList.remove("b3lock");key="";last&&last.isConnected&&last.focus({preventScroll:true})}
   const _o=openDrawer;
   openDrawer=function(n){const r=_o.apply(this,arguments);
     try{const u=unit();let b=document.getElementById("m3btn");
