@@ -1384,7 +1384,7 @@ if(ft){const a=document.createElement("a");a.href=IG;a.target="_blank";a.rel="no
 const fmtN=v=>Math.round(v).toLocaleString(L==="en"?"en-US":"ru-RU");
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.disconnect();
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- s.querySelectorAll(".ab-nums b").forEach(b=>{const to=+b.dataset.to,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-k,3);b.textContent=fmtN(to*e);if(k<1)requestAnimationFrame(f);})(t0);});}),{threshold:.4});
+ s.querySelectorAll(".ab-nums b").forEach(b=>{const to=+b.dataset.to,t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/1600)),e=1-Math.pow(1-k,3);b.textContent=fmtN(to*e);if(k<1)requestAnimationFrame(f);})(t0);});}),{threshold:.4});
 io.observe(s.querySelector(".ab-nums"));
 })();
 </script>
@@ -1864,7 +1864,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll("[data-rv]").forEach(el=>RM?el.setAttribute("data-rv","in"):io.observe(el));
 // count-up numbers (hero facts + status bar)
 function countUp(el){const end=parseInt(el.textContent.replace(/\D/g,""),10);if(!end||RM)return;const t0=performance.now(),dur=1400;
-  (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(end*e);if(k<1)requestAnimationFrame(f);else el.textContent=end;})(t0);}
+  (function f(t){const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=Math.round(end*e);if(k<1)requestAnimationFrame(f);else el.textContent=end;})(t0);}
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll("b").forEach(b=>{if(b.id!=="fact-units"&&/^\d+$/.test(b.textContent.trim()))countUp(b);});cio.unobserve(e.target);}}),{threshold:.4});
 [".hero .facts",".cine .ticks"].forEach(s=>{const el=$(s);if(el)cio.observe(el);});
 const sb=$("#stbar");if(sb){let done=false;new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting&&!done){done=true;setTimeout(()=>sb.querySelectorAll("b").forEach(countUp),250);o.disconnect();}}),{threshold:.5}).observe(sb);}
