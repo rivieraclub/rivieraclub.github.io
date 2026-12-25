@@ -3385,5 +3385,105 @@ body.has-nyb .hero .eyebrow,body.has-nyb .hero .club{position:relative;top:calc(
   unit:function(b,f,u){if(!sync(b,f))return;toPlan();setTimeout(function(){typeof openDrawer==="function"&&openDrawer(u)},320)}};
 })();
 </script>
+<style id="mz3d-css">
+/* Mənzilin 3D görünüşü: kartda planın altında "3D bax", içəridə Divarsız / Açıq / Tünd (şəkillər mz3d/ qovluğunda) */
+.m3btn{display:flex;width:100%;align-items:center;justify-content:center;gap:11px;margin-top:10px;min-height:52px;padding:12px 18px;border:1px solid var(--gilt);background:rgba(210,169,101,.08);color:var(--gilt);font:500 .82rem/1 var(--f-body);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.m3btn:hover{background:var(--gilt);color:#16242c}
+.m3btn svg{width:19px;height:19px}
+.m3{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 42%,#1c2f39 0,#13212a 45%,var(--ink) 100%);color:var(--stone);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;overscroll-behavior:contain}
+.m3.on{opacity:1;visibility:visible}
+.m3-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.m3-top .eyebrow{display:block;margin:0 0 6px}
+.m3-t{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(1.7rem,6.6vw,2.5rem);line-height:1.1;font-variant-numeric:lining-nums}
+.m3-t small{font-family:var(--f-body);font-size:.95rem;color:var(--stone-dim);margin-left:10px;white-space:nowrap}
+.m3-top .x{flex:none;color:var(--stone);background:rgba(15,26,32,.6)}
+.m3-st{position:relative;flex:1 1 0;min-height:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.m3-z{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.m3-z img{position:absolute;left:0;top:0;width:100%;height:100%;padding:12px 14px;object-fit:contain;opacity:0;transition:opacity .55s ease;filter:drop-shadow(0 26px 30px rgba(0,0,0,.42));pointer-events:none;-webkit-user-drag:none}
+.m3-z img.on{opacity:1}
+.m3-chip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:7px 14px;border:1px solid rgba(210,169,101,.55);background:rgba(15,26,32,.82);color:var(--gilt);font-size:.76rem;letter-spacing:.1em;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.m3-chip.on{opacity:1}
+.m3-ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--stone-dim);font-size:.9rem;pointer-events:none}
+.m3-ld[hidden]{display:none}
+.m3-bot{padding:12px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(20px,env(safe-area-inset-left,0px));width:min(560px,100%);margin:0 auto}
+.m3-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--gilt)}
+.m3-seg button{min-height:50px;border:0;background:transparent;color:var(--stone);font:500 .92rem/1 var(--f-body);letter-spacing:.04em;cursor:pointer;transition:background .25s,color .25s;-webkit-tap-highlight-color:transparent}
+.m3-seg button+button{border-left:1px solid rgba(210,169,101,.45)}
+.m3-seg button[aria-pressed="true"]{background:var(--gilt);color:var(--ink)}
+.m3-n{margin:11px 0 0;display:grid;text-align:center;font-size:.9rem;line-height:1.45;color:var(--stone-dim)}
+.m3-n span{grid-area:1/1;visibility:hidden}.m3-n span.on{visibility:visible}  /* üç mətn eyni yerdə: hal dəyişəndə mənzil tərpənmir */
+@media (min-width:901px){.m3-bot{padding-bottom:26px}.m3-z img{padding:20px 40px}}
+@media (max-height:520px){.m3-n{display:none}.m3-top .eyebrow{display:none}}
+@media (prefers-reduced-motion:reduce){.m3,.m3-z img{transition:none}}
+</style>
+<script id="mz3d-js">
+(function(){
+  if(typeof openDrawer!=="function")return;
+  // plan (şəkil dəsti) -> həmin planla çəkilmiş mənzillər. Açar: state.json-dakı kimi (Riviera 2 və 3 üçün "2-514", "3-514").
+  const PLANS={
+    a1:[511,711,911],                 // 1 otaq, 65,9 m²
+    a2:[514,614,714,814,914,1014],    // 2 otaq, 70 m²
+    a3:[515,715,915],                 // 3 otaq, 100,8 m²
+    a4:[513,713,913]                  // 4 otaq, 125,3 m²
+  },DIR="mz3d/",ST=["bos","aciq","tund"];
+  const OF={};for(const p in PLANS)PLANS[p].forEach(k=>OF[k]=p);
+  const T={az:{b:"3D bax",x:"Bağla",s:["Divarsız","Açıq","Tünd"],c:"Dizayn nümunəsi",g:"Mənzilin görünüşü",l:"Yüklənir…",e:"Şəkil yüklənmədi. İnterneti yoxlayın.",r:n=>n+" otaq",f:n=>"Mərtəbə "+n,
+      n:["Mənzil daxili divarlarsız təhvil verilir. Narıncı xətlər planda göstərilən divarların yeridir.","Eyni mənzil, açıq tonlarda təmir və mebel ilə.","Eyni mənzil, tünd tonlarda təmir və mebel ilə."]},
+    ru:{b:"Смотреть в 3D",x:"Закрыть",s:["Без стен","Светлый","Тёмный"],c:"Пример дизайна",g:"Вид квартиры",l:"Загрузка…",e:"Изображение не загрузилось. Проверьте интернет.",r:n=>n+"-комнатная",f:n=>"Этаж "+n,
+      n:["Квартира передаётся без внутренних стен. Оранжевые линии показывают, где они проходят по плану.","Та же квартира с отделкой и мебелью в светлых тонах.","Та же квартира с отделкой и мебелью в тёмных тонах."]},
+    en:{b:"View in 3D",x:"Close",s:["No walls","Light","Dark"],c:"Design example",g:"Apartment view",l:"Loading…",e:"The picture did not load. Check the internet connection.",r:n=>n+(n>1?" rooms":" room"),f:n=>"Floor "+n,
+      n:["The apartment is handed over without inner walls. Orange lines mark where they stand on the plan.","The same apartment, finished and furnished in light tones.","The same apartment, finished and furnished in dark tones."]}}[(window.__lang||"az").slice(0,2)]||{};
+  const unit=()=>{try{const u=byF[cur].units.find(x=>x.u===openUnit);return u?U(u):null}catch(e){return null}};
+  // satılmış və hələ satışda olmayan mənzildə 3D yoxdur
+  const planOf=u=>u&&(u.s==="free"||u.s==="res")?OF[u.k]:null;
+  const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>';
+  let box,z,im,chip,ld,seg,note,plan="",key="",now=1,last=null;
+  const V={x:0,y:0,k:1},P=new Map();
+  function put(){z.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.k})`}
+  function clamp(){const w=z.parentNode.clientWidth,h=z.parentNode.clientHeight;V.x=Math.min(0,Math.max(w-w*V.k,V.x));V.y=Math.min(0,Math.max(h-h*V.k,V.y))}
+  function zoom(m,cx,cy){const k=Math.min(4,Math.max(1,V.k*m));m=k/V.k;V.x=cx-(cx-V.x)*m;V.y=cy-(cy-V.y)*m;V.k=k;clamp();put()}
+  function make(){
+    box=document.createElement("div");box.className="m3";box.id="m3";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",T.g);
+    box.innerHTML=`<div class="m3-top"><div><span class="eyebrow"></span><h3 class="m3-t"></h3></div><button class="x" type="button" aria-label="${T.x}">✕</button></div>
+      <div class="m3-st"><div class="m3-z">${ST.map((s,i)=>`<img alt="${T.s[i]}" draggable="false" decoding="async">`).join("")}</div><div class="m3-ld" role="status"></div><span class="m3-chip">${T.c}</span></div>
+      <div class="m3-bot"><div class="m3-seg" role="group" aria-label="${T.g}">${T.s.map((s,i)=>`<button type="button" data-i="${i}">${s}</button>`).join("")}</div><p class="m3-n" aria-live="polite">${T.n.map(t=>`<span>${t}</span>`).join("")}</p></div>`;
+    document.body.append(box);
+    z=box.querySelector(".m3-z");im=[...z.querySelectorAll("img")];chip=box.querySelector(".m3-chip");ld=box.querySelector(".m3-ld");seg=[...box.querySelectorAll(".m3-seg button")];note=[...box.querySelectorAll(".m3-n span")];
+    box.querySelector(".x").onclick=close;seg.forEach((b,i)=>b.onclick=()=>pick(i));
+    im.forEach((g,i)=>{g.onload=()=>{g.dataset.ok=1;show()};g.onerror=()=>{if(i===now){ld.hidden=false;ld.textContent=T.e}}});
+    const st=box.querySelector(".m3-st"),at=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let tap=0,mv=0;
+    st.addEventListener("pointerdown",e=>{try{st.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,at(e));if(P.size===1)mv=0});
+    st.addEventListener("pointermove",e=>{const a=P.get(e.pointerId);if(!a)return;const b=at(e);
+      if(P.size===1){mv+=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);if(V.k>1){V.x+=b[0]-a[0];V.y+=b[1]-a[1];clamp();put()}}
+      else{mv=99;const o=[...P].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1])||1,d1=Math.hypot(b[0]-o[0],b[1]-o[1]);zoom(d1/d0,(b[0]+o[0])/2,(b[1]+o[1])/2)}
+      P.set(e.pointerId,b)});
+    const up=e=>{const had=P.delete(e.pointerId);if(!had||e.type!=="pointerup"||mv>10||P.size)return;const t=Date.now();
+      if(t-tap<320){tap=0;const[x,y]=at(e);if(V.k>1.05){V.k=1;V.x=V.y=0;put()}else zoom(2.2,x,y)}else tap=t};
+    st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+    st.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0022),...at(e))},{passive:false});
+    // Escape yalnız 3D-ni bağlayır, mənzil kartı açıq qalır; Tab pəncərənin içində qalır
+    addEventListener("keydown",e=>{if(!box.classList.contains("on"))return;
+      if(e.key==="Escape"){e.stopImmediatePropagation();close()}
+      else if(e.key==="Tab"){const f=[...box.querySelectorAll("button")],i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
+  }
+  // köhnə hal yeni şəkil hazır olana qədər ekranda qalır, ona görə mənzil yerindən tərpənmir
+  function show(){const ok=im[now].dataset.ok;if(ok)im.forEach((g,i)=>g.classList.toggle("on",i===now));ld.hidden=!!ok||im.some(g=>g.classList.contains("on"));if(!ok)ld.textContent=T.l}
+  function pick(i){now=i;seg.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));chip.classList.toggle("on",i>0);note.forEach((n,j)=>n.classList.toggle("on",j===i));show()}
+  function open3(){const u=unit(),p=planOf(u);if(!p)return;if(!box)make();
+    box.querySelector(".eyebrow").textContent=`Riviera ${blk} · ${T.f(cur)}`;
+    box.querySelector(".m3-t").innerHTML=`${u.u}<small>${T.r(u.r)} · ${fmt(u.t)} m²</small>`;
+    if(p!==plan){plan=p;im.forEach((g,i)=>{delete g.dataset.ok;g.classList.remove("on");g.src=`${DIR}${p}-${ST[i]}.webp`})}
+    key=u.k;V.k=1;V.x=V.y=0;put();P.clear();last=document.activeElement;pick(1);
+    box.classList.add("on");document.documentElement.classList.add("b3lock");box.querySelector(".x").focus({preventScroll:true})}
+  function close(){if(!box||!box.classList.contains("on"))return;box.classList.remove("on");document.documentElement.classList.remove("b3lock");key="";last&&last.isConnected&&last.focus({preventScroll:true})}
+  const _o=openDrawer;
+  openDrawer=function(n){const r=_o.apply(this,arguments);
+    try{const u=unit();let b=document.getElementById("m3btn");
+      if(!b){b=document.createElement("button");b.type="button";b.id="m3btn";b.className="m3btn";b.innerHTML=ico+T.b;b.onclick=open3;document.getElementById("dr-zoom").after(b)}
+      b.hidden=!planOf(u);
+      if(key&&(!u||u.k!==key||!planOf(u)))close()}catch(e){}
+    return r};
+})();
+</script>
 </body>
 </html>
