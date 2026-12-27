@@ -1,0 +1,7 @@
+.ust-s{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.ust-s a,.ust-s button{color:var(--stone);background:none;border:1px solid var(--line);border-radius:22px;padding:11px 18px;font:500 15px var(--f-body);text-decoration:none;cursor:pointer}
+.explore{padding-top:28px}
+.qapi{position:fixed;inset:0;z-index:500;background:#0f1a20;display:grid;place-items:center;padding:20px;overflow:auto}.qapi[hidden]{display:none}
+.qapi form{width:min(430px,100%);color:#ece3d2;font:400 17px/1.5 var(--f-body)}.qapi h1{font:400 38px/1.1 var(--f-display);margin:0 0 12px}.qapi p{margin:0 0 18px;color:#c9c0b0}
+.qapi label{display:block;margin-bottom:14px;font-weight:500}.qapi input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border:1px solid rgba(236,227,210,.35);border-radius:8px;background:#16252c;color:#fff;font:400 18px var(--f-body)}
+.qapi button{width:100%;min-height:52px;border-radius:8px;border:1px solid #d2a965;background:#d2a965;color:#14110c;font:600 17px var(--f-body);cursor:pointer}.qapi button.ik{background:none;color:#d2a965;border-color:transparent;margin-top:8px}.qapi button:disabled{opacity:.6}
+.qapi .xt{min-height:26px;color:#ffb39c;font-weight:500;margin-bottom:8px}
