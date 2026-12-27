@@ -944,7 +944,7 @@ const PLN=$('#pl'),PV=$('#plv'),PCN=$('#plc'),PC=$('#pcd'),pz={x:0,y:0,k:1,k0:1,
 const PW={az:{fl:'Mərtəbə',ap:'mənzil',ro:'otaq',free:'Satışda',res:'Rezerv',sold:'Satılıb',pend:'Tezliklə',fs:'satışda',un:'Mənzil',ar:'Sahə',st:'Status',er:'Plan yüklənmədi. İnternet bağlantısını yoxlayın.',pl:'Mərtəbə planı',sea:'DƏNİZ',pool:'hovuz',to:'dəniz tərəf'},
  ru:{fl:'Этаж',ap:'квартир',ro:'комн.',free:'В продаже',res:'Резерв',sold:'Продано',pend:'Скоро',fs:'в продаже',un:'Квартира',ar:'Площадь',st:'Статус',er:'План не загрузился. Проверьте интернет.',pl:'План этажа',sea:'МОРЕ',pool:'бассейн',to:'сторона моря'},
  en:{fl:'Floor',ap:'apartments',ro:'rooms',free:'For sale',res:'Reserved',sold:'Sold',pend:'Coming soon',fs:'for sale',un:'Apartment',ar:'Area',st:'Status',er:'The plan did not load. Check the internet connection.',pl:'Floor plan',sea:'SEA',pool:'pool',to:'sea side'}},pw=()=>PW[LN]||PW.az;
-const plData=()=>PD||(PD=Promise.all([fetch('../m/plan.json?v=20261227b').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('../state.json'+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]).then(([d,s])=>({B:d.B,S:s&&s.units||d.S})).catch(e=>{PD=null;throw e}));
+const plData=()=>PD||(PD=Promise.all([fetch('../m/plan.json?v=20261227c').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('../state.json'+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]).then(([d,s])=>({B:d.B,S:s&&s.units||d.S})).catch(e=>{PD=null;throw e}));
 const pzSet=()=>{PCN.style.transform=`translate(${pz.x}px,${pz.y}px) scale(${pz.k})`};
 function pzFit(){const w=PV.clientWidth,h=PV.clientHeight;pz.k0=pz.k=Math.min(w/pz.w,h/pz.h)*.96;pz.x=(w-pz.w*pz.k)/2;pz.y=(h-pz.h*pz.k)/2;pzSet()}
 function pzZoom(m,cx,cy){const k=Math.min(Math.max(pz.k*m,pz.k0*.8),pz.k0*12);m=k/pz.k;pz.x=cx-(cx-pz.x)*m;pz.y=cy-(cy-pz.y)*m;pz.k=k;pzSet()}
@@ -979,7 +979,7 @@ new ResizeObserver(()=>{if(PLN.style.display=='flex'&&PCN.firstChild)pzFit()}).o
 /* ---------- floor cut: floors above the chosen one lift away, the live floor plan of the site lies on the cut in its real orientation ---------- */
 const CUT={b:0,f:0,t:1,y:0,F:null,sel:0,key:''},FC=$('#fc'),FCD=$('#fcd'),EMB=(()=>{try{return parent!==window&&!!parent.__hb3d}catch(e){return /gir=1/.test(location.hash)}})(),away=()=>{/* the site's frame is closed */try{const f=EMB&&frameElement;return!!f&&(!f.getClientRects().length||parent.getComputedStyle(f).visibility=='hidden')}catch(e){return false}},TC={1:'#6fb3b0',2:'#d2a965',3:'#d77f62',4:'#a48bd0'},STC={sold:'#3fbf72',res:'#f08a24',pend:'#9aa6b2'};
 const PMc=document.createElement('canvas'),PMt=new T.CanvasTexture(PMc);PMt.colorSpace=T.SRGBColorSpace;PMt.anisotropy=8;
-const PMS=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:PMt,toneMapped:false}));PMS.visible=false;PMS.rotation.y=-Math.PI/2+TILT;S.add(PMS);
+const PMS=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:PMt,toneMapped:false,alphaTest:.5}));PMS.visible=false;PMS.rotation.y=-Math.PI/2+TILT;S.add(PMS);
 const DL=['sea','e','w','s'].map(k=>{const e=label('',0,0,0);e.classList.add('dr');if(k=='sea')e.classList.add('sea');const l=LB[LB.length-1];l.c=1;return l});
 PW.az.d2='2D plan';PW.ru.d2='2D план';PW.en.d2='2D plan';PW.az.cz='Çertyoj';PW.ru.cz='Чертёж';PW.en.cz='Plan';PW.az.sec='Bu mənzili seç';PW.ru.sec='Выбрать эту квартиру';PW.en.sec='Choose this apartment';PW.az.u0='mənzilə toxunun';PW.ru.u0='нажмите на квартиру';PW.en.u0='tap an apartment';PW.az.more='Ətraflı';PW.ru.more='Подробнее';PW.en.more='Details';PW.az.whole='Binanı tam göstər';PW.ru.whole='Показать здание';PW.en.whole='Show whole building';
 const MQ=new T.Group(),WG=new T.Group();MQ.add(WG);MQ.visible=false;MQ.rotation.y=-Math.PI/2+TILT;S.add(MQ);
@@ -1013,7 +1013,11 @@ function drawPM(){const F=CUT.F;if(!F)return;const{bx,by,bw,bh,img,IB,U}=F,W=mob
   g.globalAlpha=1;g.lineWidth=sel?fs*.2:fs*.08;g.strokeStyle=sel?'#fff3cf':c;g.stroke(p)}
  if(img){g.globalCompositeOperation='screen';g.globalAlpha=.3;g.drawImage(img,IB[0],IB[1],IB[2],IB[3]);g.globalCompositeOperation='source-over';g.globalAlpha=1}
  if(F.mask){g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=W/190;g.shadowOffsetX=W/420;g.shadowOffsetY=W/420;g.drawImage(F.mask,bx,by,bw,bh);g.shadowColor='transparent'}
- PMt.needsUpdate=true;dirty=true}
+ for(const q of F.gap||(F.gap=gapOf(F)))g.clearRect(...q);PMt.needsUpdate=true;dirty=true}
+/* the two open bays in front of and behind the hall are air, not floor: the ground and the palm there stay in sight */
+function gapOf(F){const n=64,hw=9.75/F.sc,cx=F.bx+F.bw/2,m=.45/F.sc,dx=2*hw/n,E=[];for(let i=0;i<n;i++){const x=cx-hw+(i+.5)*dx;let a=1e9,b=-1e9;for(const u of F.U)for(const p of u.polys)for(let j=0,k=p.length-1;j<p.length;k=j++){const[x0,y0]=p[k],[x1,y1]=p[j];if((x0>x)!=(x1>x)){const y=y0+(y1-y0)*(x-x0)/(x1-x0);if(y<a)a=y;if(y>b)b=y}}E.push([x,a,b])}
+ const mid=F.by+F.bh/2,md=(l,d)=>l.length?l.sort((p,q)=>p-q)[l.length>>1]:d,lo=md(E.map(e=>e[1]).filter(y=>y<mid-F.bh*.12),F.by),hi=md(E.map(e=>e[2]).filter(y=>y>mid+F.bh*.12),F.by+F.bh),o=[];
+ for(const[x,a,b]of E){const t=(a<mid-F.bh*.12?a:lo)-m,v=(b>mid+F.bh*.12?b:hi)+m;if(t>F.by)o.push([x-dx/2-.5,F.by-9,dx+1,t-F.by+9]);if(v<F.by+F.bh)o.push([x-dx/2-.5,v,dx+1,F.by+F.bh-v+9])}return o}
 function unitAt(uv){const F=CUT.F;if(!F)return 0;const x=F.bx+uv.x*F.bw,y=F.by+(1-uv.y)*F.bh,u=F.U.find(u=>u.polys.some(p=>inPoly(p,x,y)));return u?u.u:0}
 function fcBar(){const b=CUT.b,f=CUT.f,F=CUT.F,w=pw();$('#fct').innerHTML=`Riviera ${b} · ${TXT('fl')(f)}`+(F?`<small>${F.U.length} ${w.ap} · ${F.U.filter(u=>u.s=='free').length} ${w.fs}</small>`:'');$('#fcdn').disabled=f<=1;$('#fcup').disabled=f>=FL.length-1;$('#fc2').textContent=EMB?w.cz:w.d2;$('#fcx').title=w.whole}
 function cut(b,f){const B=BL[b-1];if(!B.cp)return;VIEW=0;if(CUT.b&&CUT.b!=b)uncut();const y=PY+FL[f-1]+1.15,key=b+'-'+f;if(CUT.key==key)return;
@@ -1022,11 +1026,13 @@ function cut(b,f){const B=BL[b-1];if(!B.cp)return;VIEW=0;if(CUT.b&&CUT.b!=b)uncu
  plData().then(d=>{if(CUT.key!=key)return;const F0=(d.B[b]||[]).find(x=>x.f==f);if(!F0)return;
   const U=F0.units.map(u=>{const k=b==1?u.u:b+'-'+u.u,o=d.S[k]||{};return{...u,t:o.t??u.t,n:o.n??u.n,r:o.r??u.r,s:NOSALE.includes(f)?'pend':(o.s||'free'),polys:(o.polys&&o.polys[0]&&o.polys[0].length>2)?o.polys:u.polys}}).sort((a,b)=>a.u-b.u);
   let x0=1e9,y0_=1e9,x1=-1e9,y1=-1e9;for(const u of U)for(const p of u.polys)for(const[x,y]of p){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0_)y0_=y;if(y>y1)y1=y}
-  const E=FE[f]||FE[5],bw=x1-x0,bh=y1-y0_,sc=(E[1]-E[0])/bw;CUT.F={bx:x0,by:y0_,bw,bh,img:null,IB:F0.W?[0,0,F0.W,F0.H]:F0.vb,U,sc,r:bh*sc/(E[3]-E[2])};
-  const cxw=B.x+(E[2]+E[3])/2,czw=B.z-(E[0]+E[1])/2;const y0=y-1.03;PMS.position.set(cxw,y0,czw);PMS.scale.set(bw*sc,1,bh*sc);PMS.visible=true;MQ.position.set(cxw+(y0_+bh/2)*sc,y0,czw-(x0+bw/2)*sc);MQ.scale.set(sc,1,sc);MQ.visible=true;
+  /* how far each floor's drawing runs from the building's centre, in metres: half length, then depth (Riviera 2 is the mirror image) */
+  const e=EX[f]||EX[5],E=[-e[0],e[0],...(b==2?[-e[2],-e[1]]:[e[1],e[2]])],bw=x1-x0,bh=y1-y0_,sc=(E[1]-E[0])/bw;CUT.F={bx:x0,by:y0_,bw,bh,img:null,IB:F0.W?[0,0,F0.W,F0.H]:F0.vb,U,sc,r:bh*sc/(E[3]-E[2])};
+  const cxw=B.x+(E[2]+E[3])/2,czw=B.z-(E[0]+E[1])/2;const y0=y-.93;PMS.position.set(cxw,y0,czw);PMS.scale.set(bw*sc,1,bh*sc);PMS.visible=true;MQ.position.set(cxw+(y0_+bh/2)*sc,y0,czw-(x0+bw/2)*sc);MQ.scale.set(sc,1,sc);MQ.visible=true;
   UL.forEach((l,i)=>{const u=U[i];l.off=!u;if(!u)return;const[ux,uy]=cen(u.polys[0]);l.e.textContent=u.u;l.e.className='lb un'+(u.s!='free'?' '+u.s:'');l.e.style.setProperty('--uc',u.s=='free'?TC[u.r]||TC[2]:STC[u.s]);l.p.set(MQ.position.x-uy*sc,y0+2.6,MQ.position.z+ux*sc);u.l=l});drawPM();fcBar();
   const w=pw(),hl=bw*sc/2+7,hw=bh*sc/2+7,D={1:'Riviera 2',2:'Riviera 3',3:'Palazzo del Vento'}[b];[[w.sea,0,-hl],['Palm Beach',hw,0],['Marina Bay',-hw,0],[D,0,hl]].forEach(([t,dx,dz],i)=>{DL[i].e.textContent=t;DL[i].p.set(cxw+dx,y+1.5,czw+dz)});
   const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(CUT.key==key&&CUT.F){CUT.F.img=im;drawPM();setTimeout(()=>{if(CUT.key==key)mkWalls()},30)}};im.src=SITE+(F0.img||'plan-'+f+'.webp')}).catch(e=>console.error(e))}
+const EX={2:[40.68,-17.8,17.6],3:[37.9,-14.96,14.78],4:[37.77,-14.42,14.45],5:[36.96,-13.64,13.54],6:[36.82,-13.5,13.5],7:[36.96,-13.64,13.54],8:[36.82,-13.5,13.5],9:[36.96,-13.64,13.54],10:[37.02,-13.66,13.5],11:[37.05,-13.68,13.55]};
 function uncut(){if(!CUT.b)return;VIEW=0;const B=BL[CUT.b-1];B.cp.constant=1e4;B.u.visible=false;PMS.visible=false;MQ.visible=false;clearWG();UL.forEach(l=>l.off=1);Object.assign(CUT,{b:0,f:0,t:1,F:null,sel:0,hov:0,key:''});FC.style.display='none';FCD.style.display='none';shFar=null;dirty=true}
 function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function cutUnit(n){const F=CUT.F;if(!F)return;const u=F.U.find(u=>u.u==n),w=pw();CUT.sel=u?u.u:0;mqState();drawPM();if(!u){FCD.style.display='none';return}FCD.style.setProperty('--c',TC[u.r]||TC[2]);

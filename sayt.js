@@ -5,7 +5,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v)
 let L=Math.max(0,['0','1','2'].indexOf(ls.get('rvt-dil')));const t=a=>a[L],wa=s=>WAN+encodeURIComponent(s),nf=n=>(+n).toFixed(1).replace('.',L==2?'.':',');
 /* ---------- məlumat ---------- */
 let F=[],ROOMS=[],PLAN=null,planP=null;const B_=0,U_=1,F_=2,R_=3,T_=4,N_=5,S_=6,V_=7,K_=8,I_=9,G_=10,M_=11,O_=12;
-const CANLI=/(^|\.)rivieraresidence\.az$|^rivieraclub\.github\.io$/.test(location.hostname),PL='',VER='?v=20261227b';
+const CANLI=/(^|\.)rivieraresidence\.az$|^rivieraclub\.github\.io$/.test(location.hostname),PL='',VER='?v=20261227c';
 const iz=(k,...a)=>{try{window.__iz&&window.__iz[k](...a)}catch{}};
 const dj=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
 const key=x=>x[B_]+'-'+x[U_],by=k=>F.find(x=>key(x)==k),grp=v=>v=='S'||v=='1'?'d':v=='2'||v=='3'?'h':v;
@@ -107,7 +107,7 @@ function yol(){const m=/^#m-([123]-\d+)$/.exec(location.hash),x=m&&by(m[1]);if(x
 addEventListener('hashchange',yol);addEventListener('keydown',e=>{if(e.key!='Escape'||T3.on)return;if(!$('#sec').hidden)$('#sx').click();else if(ac)$('.men .g').click();else if(cq)$('.cert .g').click()});
 /* ---------- canlı 3D: girişdə baxılır, düymə ilə açılır, mənzilin içinə də ora ilə girilir ---------- */
 const d3=$('#d3'),T3={on:0,hz:0,xt:0,ag:0,is:null,fr:null};
-function yukle(){if(T3.fr||T3.xt)return;d3.innerHTML=`<div class="yuk" role="status"><span>${t(W.yuk)}</span><i></i></div><button type="button" class="bagla">${t(W.bagla)}</button>`;const f=document.createElement('iframe');f.title='Riviera 3D';f.src='3d/index.html?v=20261227b#l='+['az','ru','en'][L]+'&gir=1&t=art';f.allow='fullscreen';f.tabIndex=-1;T3.fr=f;d3.prepend(f);$('.bagla',d3).onclick=baglat}
+function yukle(){if(T3.fr||T3.xt)return;d3.innerHTML=`<div class="yuk" role="status"><span>${t(W.yuk)}</span><i></i></div><button type="button" class="bagla">${t(W.bagla)}</button>`;const f=document.createElement('iframe');f.title='Riviera 3D';f.src='3d/index.html?v=20261227c#l='+['az','ru','en'][L]+'&gir=1&t=art';f.allow='fullscreen';f.tabIndex=-1;T3.fr=f;d3.prepend(f);$('.bagla',d3).onclick=baglat}
 const G3=()=>{const w=T3.fr&&T3.fr.contentWindow;if(!w)return null;try{return w.__gir||null}catch{return Object.fromEntries(['on','ic','free','floor','lang'].map(k=>[k,(...a)=>w.postMessage({rvg:k,a},'*')]))}};
 addEventListener('message',e=>{const d=e.data;if(T3.fr&&e.source===T3.fr.contentWindow&&d&&Object.hasOwn(__hb3d,d.rv3))__hb3d[d.rv3](...(d.a||[]))});
 window.__hb3d={floor(){},plan(b,f){baglat();location.hash='certyoj-'+b+'-'+f},unit(b,f,u){const x=by(b+'-'+u);if(!x||x[S_]!='free')return;baglat();certbagla();location.hash='m-'+b+'-'+u;g3=[b,f]},
