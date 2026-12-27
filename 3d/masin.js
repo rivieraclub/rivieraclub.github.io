@@ -1,6 +1,6 @@
 // Cars: a saloon and a tall estate, each one loft with real wheel arches; windows, lamps, seams and rims are drawn by the shader, so few triangles give clean lines. Front looks to -z, wheels stand on y = 0.
 import * as T from './three.module.js';
-import{Forma,K,formaMat}from'./forma.js?v=2712';
+import{Forma,K,formaMat}from'./forma.js?v=2728';
 const cv=(P,z)=>{let i=1;while(i<P.length-1&&P[i][0]<z)i++;const a=P[i-1],b=P[i],t=Math.max(0,Math.min(1,(z-a[0])/(b[0]-a[0])));const s=t*t*(3-2*t);return a[1]+(b[1]-a[1])*(s*.5+t*.5)};
 export const NOV={
  sedan:{L:4.86,W:1.88,R:.345,ax:[-1.50,1.43],top:[[-2.43,.655],[-2.36,.745],[-2.10,.815],[-1.55,.885],[-.95,.955],[0,.955],[1.35,.985],[1.95,1.015],[2.30,1.00],[2.43,.90]],low:[[-2.43,.27],[-2.2,.18],[2.1,.19],[2.43,.34]],

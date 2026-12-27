@@ -1,6 +1,6 @@
 // Boats: a motor yacht, a small open boat and a sailing boat, with the foam they leave. Bow looks to -z, waterline at y = 0, sizes in metres.
 import * as T from './three.module.js';
-import{Forma,K,formaMat}from'./forma.js?v=2712';
+import{Forma,K,formaMat}from'./forma.js?v=2728';
 const W=[.93,.935,.93],w1=[...W,K.OWN],dk=[.02,.02,.02,K.GLASS],lit=[.02,.02,.02,K.WINDOW],tk=[1,1,1,K.TEAK],cr=[1,1,1,K.CHROME],cush=[.90,.885,.85,K.MATT],navy=[.10,.14,.21,K.OWN];
 const mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* hull: B half width, L length, h side height at the stern, hb at the bow */

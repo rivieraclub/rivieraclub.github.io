@@ -1,6 +1,6 @@
 // Gulls: one small body with wings in two halves. The graphics chip moves the wings; every bird has its own rhythm: a few beats, then a long glide on a slow, banked curve. Also birds standing on the wet sand.
 import * as T from './three.module.js';
-import{Forma,K,formaMat}from'./forma.js?v=2712';
+import{Forma,K,formaMat}from'./forma.js?v=2728';
 const wt=[.96,.96,.955,K.MATT],gr=[.70,.725,.75,K.MATT],bk=[.13,.13,.14,K.MATT],or=[.95,.62,.20,K.MATT];
 function beden(F,n,m,stand){const P=[...(m?[[-.30,.012,.02],[-.27,.040,.018],[-.215,.050,.020],[-.17,.045,.012]]:[[-.225,.012,.112],[-.20,.038,.112],[-.155,.047,.108],[-.125,.046,.070]]),[-.08,.074,-.004],[.03,.078,-.008],[.13,.052,.004],[.20,.030,.014]],R=P.map(([z,r,y])=>{const o=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;o.push([Math.sin(a)*r,y+Math.cos(a)*r*.92,z])}return o});F.loft(R,(i,j)=>i>3&&(j<n*.2||j>=n*.8)?[.84,.85,.86,K.MATT]:wt,{ring:true});
  {const Y=m?0:.094,Z=m?0:.075;F.loft([[[.0,.028,-.30],[.010,.018,-.30],[0,.008,-.30],[-.010,.018,-.30],[0,.028,-.30]],[[.0,.012,-.355],[.002,.008,-.355],[0,.004,-.355],[-.002,.008,-.355],[0,.012,-.355]]].map(r=>r.map(([x,y,z])=>[x,y+Y,z+Z])),or,{ring:true})}

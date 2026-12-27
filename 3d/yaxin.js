@@ -1,6 +1,6 @@
 /* Near detail for the places one can come down to: real-looking palms, trees, shrubs, cars, beach and pool furniture, paving, grass and sand up close. The view from above keeps its own simple shapes. */
 import * as T from './three.module.js';
-import{masin,RENG}from'./masin.js?v=2712';import{cimer,DSM}from'./cimer.js?v=2712';
+import{masin,RENG}from'./masin.js?v=2728';import{cimer,DSM}from'./cimer.js?v=2728';
 export function yaxin(X){
 const{S,env,U,std,lampLit,mobile,SC,PY,RD,shoreZ,eastS,V,E,LV}=X;
 let sd=91;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},rr=(a,b)=>a+(b-a)*rnd(),PI=Math.PI,C=Math.cos,N=Math.sin;

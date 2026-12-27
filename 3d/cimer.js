@@ -1,6 +1,6 @@
 // Beach things: an open umbrella with eight sagging panels, a closed one, loungers with thick cushions and different backs, towels, a small round table.
 import * as T from './three.module.js';
-import{Forma,K,formaMat}from'./forma.js?v=2712';
+import{Forma,K,formaMat}from'./forma.js?v=2728';
 const WD=[.60,.44,.30,K.MATT],WD2=[.52,.37,.25,K.MATT],CU=[.955,.945,.92,K.CLOTH],BS=[.50,.49,.47,K.MATT],PI=Math.PI;
 /* open umbrella: r = radius, y = height of the edge */
 export function cetir(q=2,{r=1.75,y=2.12,h=.62}={}){const F=new Forma(),n=8,m=q>1?4:2,M=q>1?4:2,sh=[.985,.94,.995,.955,.97,.99,.935,.975];
