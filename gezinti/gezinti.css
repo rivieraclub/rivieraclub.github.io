@@ -1,0 +1,51 @@
+:root{--krem:#ece3d2;--murekkeb:#0d1722;--qizil:#d2a965;--bas:"Cormorant Garamond",Georgia,serif;--met:Mulish,"Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--murekkeb);color:#fff;font:400 16px/1.5 var(--met);overflow-x:clip}
+img{display:block;height:auto}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--qizil);outline-offset:2px}
+/* the picture stands still, the page moves over it */
+#sehne{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;background:#8fb0cf}
+#sehne picture img,#kadr,#iti img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#kadr{opacity:0}#kadr.var{opacity:1}
+#iti img{opacity:0;transition:opacity .45s ease}#iti img.var{opacity:1}
+#iti.yavas img{transition-duration:.9s}
+.kolge{position:absolute;inset:0;background:linear-gradient(rgba(13,23,34,.55),transparent 150px),linear-gradient(transparent 46%,rgba(13,23,34,.34) 66%,rgba(13,23,34,.82) 92%)}
+header{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;padding:14px 20px}
+.logo{width:36px;height:auto;margin-right:auto}
+.bagla{min-height:44px;padding:0 18px;border:1px solid rgba(210,169,101,.7);background:rgba(13,23,34,.5);color:#f3e6c8;font-weight:600;font-size:15px}.bagla:hover{background:rgba(13,23,34,.85)}
+#yol{position:relative;z-index:1}.gor{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+/* words */
+#metn section{position:fixed;z-index:3;left:20px;right:20px;bottom:calc(104px + env(safe-area-inset-bottom));max-width:560px;opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .5s ease,visibility 0s .4s;visibility:hidden;pointer-events:none}
+#metn section.var{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+#metn h2{font:500 clamp(36px,5vw,58px)/1.03 var(--bas);margin:0;color:#fff6e6;text-wrap:balance;font-variant-numeric:lining-nums}
+#metn p{margin:10px 0 0;font-size:17px;line-height:1.45;max-width:42ch;text-shadow:0 1px 10px rgba(13,23,34,.5)}
+/* the furnished flat is an example: said for as long as it is in sight */
+#dz{position:fixed;z-index:3;left:20px;top:84px;padding:6px 12px;border:1px solid rgba(210,169,101,.55);background:rgba(13,23,34,.86);color:#f3e6c8;font-weight:600;font-size:15px;opacity:0;transition:opacity .35s}#dz.var{opacity:1}
+#metn .l{padding:0;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:#f3d9a6;font-weight:600;text-underline-offset:6px;text-decoration-thickness:1px;pointer-events:auto}
+#metn .q{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:600}
+#metn .q svg{animation:en 1.8s ease-in-out infinite}@keyframes en{50%{transform:translateY(6px)}}
+/* floor number */
+#lift{--h:96px;position:fixed;z-index:3;left:20px;bottom:calc(108px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:14px;opacity:0;transition:opacity .35s}
+#lift.var{opacity:1}#lift .ed{display:flex;height:var(--h);overflow:hidden;font:500 112px/var(--h) var(--bas);color:#f0d3a0;font-variant-numeric:lining-nums tabular-nums}
+#lift i{font-style:normal;display:block;width:.52em;text-align:center;will-change:transform}#lift i b{display:block;height:var(--h);font-weight:500}
+#lift #on{transition:width .4s ease,opacity .4s ease;width:0;opacity:0}#lift.iki #on{width:.46em;opacity:1}
+#lift small{font-size:18px;font-weight:600;padding-bottom:14px}
+/* names on the picture */
+#nisan{position:absolute;inset:0;transition:opacity .3s}
+#nisan div{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s;will-change:transform}#nisan div.var{opacity:1}
+#nisan span{position:absolute;left:0;bottom:46px;transform:translateX(-50%);white-space:nowrap;padding:5px 11px;border:1px solid rgba(210,169,101,.5);background:rgba(13,23,34,.84);color:#f3e6c8;font-weight:600;font-size:15px}
+#nisan div:before{content:"";position:absolute;left:-.5px;bottom:0;width:1px;height:46px;background:#fff}#nisan div:after{content:"";position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:#fff}
+/* four places */
+#noqte{position:fixed;z-index:4;right:6px;top:50%;transform:translateY(-50%);display:grid}
+#noqte button{width:44px;height:44px;display:grid;place-items:center;position:relative}#noqte button:before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid #f3e6c8;transition:background .3s,transform .3s;filter:drop-shadow(0 0 3px rgba(13,23,34,.7))}
+#noqte button[aria-current=true]:before{background:var(--qizil);border-color:var(--qizil);transform:scale(1.25)}
+.alt{position:fixed;z-index:6;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;pointer-events:none}
+.d{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 34px;background:var(--qizil);color:#121a22;font-weight:700;font-size:17px;text-decoration:none;flex:1;max-width:420px}
+.d:hover{background:#e6c386}
+#yuk{position:fixed;z-index:4;left:0;right:0;top:0;height:3px;transform-origin:0 50%;transform:scaleX(0);background:var(--qizil);transition:opacity .6s .3s}#yuk.bit{opacity:0}
+@media(min-width:900px){#dz{left:40px;top:100px}header{padding:20px 40px}.alt{left:40px;right:auto;bottom:40px}.d{min-width:260px}#metn section{left:40px;bottom:132px}#lift{left:40px;bottom:132px}#noqte{right:18px}#metn p{font-size:18px}
+ #noqte button span{position:absolute;right:40px;white-space:nowrap;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;text-shadow:0 1px 8px rgba(13,23,34,.8)}#noqte button:hover span,#noqte button[aria-current=true] span{opacity:1}}
+@media(max-width:899px){#noqte button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-height:560px){#lift{--h:62px}#lift .ed{font-size:72px}#metn h2{font-size:34px}#metn section,#lift{bottom:92px}.alt{bottom:16px}}
+@media(prefers-reduced-motion:reduce){#metn .q svg{animation:none}#iti img,#metn section,#lift #on{transition-duration:.01s}}

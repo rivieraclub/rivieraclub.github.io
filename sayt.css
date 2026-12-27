@@ -145,3 +145,10 @@ footer{background:var(--derin);color:var(--boz);padding-top:56px}.emb{width:64px
 .mrt .c{border-radius:0}
 /* kompüterdə iri yazı aşağıda, xəttin üstündə: göydə yer azdır, binaları örtməsin */
 @media(min-width:901px){.giris:before{height:26%}.giris:after{height:62%}.soz{top:auto;bottom:164px;max-width:1200px;margin:0 auto;padding:0 20px;text-align:left}.soz b{font-size:min(11.6vw,158px);margin:0 0 0 -.03em;letter-spacing:.075em}.soz span{display:none}.giris-t{align-items:center;border:0;padding-bottom:48px}.giris-t:before{content:"";position:absolute;left:20px;right:20px;top:-26px;height:1px;background:rgba(236,227,210,.34)}.giris-t h1{font-size:clamp(28px,2.9vw,40px)}}
+
+/* gəzinti */
+.giris-t .dd{flex-wrap:wrap}.gzl{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;color:#f3d9a6;font-weight:600;font-size:16px;text-decoration:none}.gzl svg{width:30px;height:30px;padding:7px;border:1px solid rgba(210,169,101,.8);border-radius:50%;fill:#f3d9a6;transition:background .2s,fill .2s}.gzl:hover svg{background:var(--qizil);fill:#121a22}
+.gez{position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;background:#0d1722}.gez iframe{display:block;width:100%;height:100%;border:0}
+html.gzac,html.gzac body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0d1722}html.gzac body>:not(.gez,.giris){display:none!important}html.gzac .giris{visibility:hidden}
+@media(max-width:900px){.gzl{flex:1 0 100%;margin-bottom:-14px}.giris-t .dd{row-gap:4px}}
+@media(min-width:901px){.giris-t .dd{justify-content:flex-end}.gzl{margin-left:12px}}
