@@ -33,7 +33,7 @@ vec3 yel(vec3 p,vec3 w,vec2 o){float ph=o.x*.11+o.y*.08,g=.55+.45*sin(uT*.23+ph*
 const GUST={value:1};
 /* ---- leaves: lit through and through ---- */
 function mat(map,nmap,o){const m=std(0xffffff,o.leaf?.62:.95,0,{map,side:o.leaf?T.DoubleSide:T.FrontSide,vertexColors:true,envMapIntensity:o.leaf?.55:.8,...(o.leaf?{alphaTest:AT,alphaToCoverage:true}:{})});if(nmap){m.normalMap=nmap;m.normalScale=new T.Vector2(o.ns,o.ns)}
- m.onBeforeCompile=s=>{s.uniforms.uT=U.uT;s.uniforms.uGust=GUST;s.vertexShader=`#define WL ${o.wl}\n#define LF ${o.lf}\n`+WIND+'varying float vAo;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ m.onBeforeCompile=s=>{s.uniforms.uT=U.uT;s.uniforms.uGust=GUST;if(o.up)s.uniforms.uN=U.uN;s.vertexShader=`#define WL ${o.wl}\n#define LF ${o.lf}\n`+WIND+'varying float vAo;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 vec2 oW=vec2(0.);
 #ifdef USE_INSTANCING
 oW=instanceMatrix[3].xz;
@@ -60,8 +60,11 @@ void RE_Leaf(const in IncidentLight dl,const in vec3 gp,const in vec3 gn,const i
   .replace('#include <color_fragment>','diffuseColor.rgb*=vColor/max(vAo,.02)*mix(.62,1.,vAo);diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,SAT);')
   /* leaves in each other's shadow still get light bounced and let through */
   .replace('#include <lights_fragment_begin>',(T.ShaderChunk.lfb0||T.ShaderChunk.lights_fragment_begin).replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*: 1\.0);/,(q,a)=>'directLight.color *= '+o.fl+'+(1.-'+o.fl+')*('+a+');'))}};
- m.customProgramCacheKey=()=>'ag'+(o.leaf?1:0)+o.wl+o.lf+(nmap?1:0);return lampLit(m,'.22',.8)}
-const mL=mat(tL,tLn,{leaf:1,eg:'1.',fl:'.16',sat:'.80',ns:.9,wl:'.05',lf:'1.'}),mP=mat(tP,tPn,{leaf:1,eg:'.6',fl:'.27',ns:.8,wl:'.085',lf:'.55'}),mB=mat(tB,null,{wl:'.05',lf:'0.'}),mQ=mat(tQ,null,{wl:'.085',lf:'0.'});
+ if(o.up){const f=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{f(s,r);s.vertexShader='varying vec3 vUp;\n'+s.vertexShader.replace('vAo=color.g;','vAo=color.g;vUp=vec3(position.y,length(position.xz),dot(normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal),vec3(0.,1.,0.)));');
+  s.fragmentShader='varying vec3 vUp;uniform float uN;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+{float h=vUp.x,L=${o.leaf?"(.30+.70*smoothstep(.5,-.7,vUp.z))*exp(-vUp.y*.34)*1.25":"mix(1.5,.55,clamp(h/5.5,0.,1.))*smoothstep(-.1,.35,h)"};totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.36)*L*uN*.62;}`)}}
+ m.customProgramCacheKey=()=>'ag'+(o.up||'')+(o.leaf?1:0)+o.wl+o.lf+(nmap?1:0);return lampLit(m,'.22',.8)}
+const mL=mat(tL,tLn,{leaf:1,eg:'1.',fl:'.16',sat:'.80',ns:.9,wl:'.05',lf:'1.'}),mP=mat(tP,tPn,{up:1,leaf:1,eg:'.6',fl:'.27',ns:.8,wl:'.085',lf:'.55'}),mB=mat(tB,null,{wl:'.05',lf:'0.'}),mQ=mat(tQ,null,{up:1,wl:'.085',lf:'0.'});
 mB.color.setRGB(1.35,1.36,1.42);mL.color.setRGB(1.46,1.38,1.50);mP.color.setRGB(1.42,1.36,1.20);
 /* ---- tube along points, r = radius at each ---- */
 function tube(b,P,R,W,seg,vs,us,sh=()=>1,cap){let pr=null,ref=[1,0,0],y=0;for(let j=0;j<P.length;j++){const d=nm(sub(P[Math.min(j+1,P.length-1)],P[Math.max(0,j-1)]));let s=nm(sub(ref,d.map(x=>x*dot(ref,d))));if(!isFinite(s[0])||len(s)<.5)s=[0,0,1];ref=s;const t=cr(d,s);if(j)y+=len(sub(P[j],P[j-1]));const row=[];for(let i=0;i<=seg;i++){const a=i/seg*2*PI,n=[s[0]*C(a)+t[0]*N(a),s[1]*C(a)+t[1]*N(a),s[2]*C(a)+t[2]*N(a)],r=R(j,a),k=sh(j);row.push(b.v(add(P[j],n,r),n,[i/seg*us,y*vs],[k,k,k],W(j)))}
@@ -99,10 +102,10 @@ function leafy({seed=3,H=7.25,R=2.25,y0=1.85,pads=34,per=9,size=1.12,seg=8,minR=
 function b_(b,p,n,u,c,w){return b.v(p,n,u,c,w)}
 /* ======== date palm: 6 m to the crown, like the present one ======== */
 function palm({seed=4,n=46,L=3.05,W=.56,seg=7,tseg=12,dry=5,crest=true}){sd=seed;for(let i=0;i<7;i++)rnd();const top=[.10,6.0,.05],w=new B(),l=new B();
- const TP=[],TR=[];for(let j=0;j<=11;j++){const t=j/11,y=-.12+t*6.02;TP.push([.10*t*t+.05*N(t*3),y,.05*t]);TR.push(j==0?.36:j==1?.245:t>.84?mix(.19,.30,Math.sin(cl((t-.84)/.16)*PI*.62)):.185+.012*N(j*2.1))}
+ const TP=[],TR=[];for(let j=0;j<=11;j++){const t=j/11,y=-.12+t*6.02;TP.push([.10*t*t+.05*N(t*3),y,.05*t]);TR.push(j==0?.44:j==1?.34:t>.80?mix(.27,.40,Math.sin(cl((t-.80)/.20)*PI*.62)):.275+.014*N(j*2.1))}
  tube(w,TP,(j,a)=>TR[j]*(1+.035*N(a*5+j*2.4)),j=>[0,0,0],tseg,1.0,3,j=>j>9?.45:j>8?.7:j<1?.7:1);
  /* cut stubs under the crown */
- for(let i=0;i<(tseg>8?22:12);i++){const a=i*2.39996,y=5.18+i/(tseg>8?22:12)*.72,d=[C(a),0,N(a)],s=[-N(a),0,C(a)],p0=add([top[0]*.9,y,top[2]*.9],d,.17),p1=add(p0,[d[0]*.17,.26,d[2]*.17]),k=rr(.55,.9),c=[k,k*.93,k*.82],id=[];for(const[p,h]of[[p0,.075],[p1,.035]])for(const e of[-1,1])id.push(w.v(add(p,s,e*h),nm(add(d,s,e*.5)),[.1+.25*(e+1)/2,p==p0?0:.12],c,[0,0,0]));w.f(id[0],id[1],id[3],id[2])}
+ for(let i=0;i<(tseg>8?22:12);i++){const a=i*2.39996,y=5.18+i/(tseg>8?22:12)*.72,d=[C(a),0,N(a)],s=[-N(a),0,C(a)],p0=add([top[0]*.9,y,top[2]*.9],d,.26),p1=add(p0,[d[0]*.19,.28,d[2]*.19]),k=rr(.55,.9),c=[k,k*.93,k*.82],id=[];for(const[p,h]of[[p0,.075],[p1,.035]])for(const e of[-1,1])id.push(w.v(add(p,s,e*h),nm(add(d,s,e*.5)),[.1+.25*(e+1)/2,p==p0?0:.12],c,[0,0,0]));w.f(id[0],id[1],id[3],id[2])}
  const all=n+dry;for(let i=0;i<all;i++){const dd=i>=n,q=dd?1:i/n,a=i*2.39996+rr(-.16,.16),ph=rnd();
   /* young ones stand up in the middle, older ones arch out and hang */
   let el=dd?rr(-1.22,-.95):mix(1.42,-.50,Math.pow(q,.92))+rr(-.10,.10);const Ln=(dd?L*.72:L*mix(.80,1.06,Math.sin(q*PI*.8+.35)))*rr(.90,1.08),sag=(dd?.30:mix(.55,1.30,q))*rr(.85,1.2),tw=rr(-.35,.35),row=dd?1:(rnd()<.5?3:2),v0=(3-(dd?2:row==3?0:1))/4,k0=(dd?.70:mix(1.06,.84,q))*rr(.90,1.10),wm=dd?0:rr(-.04,.10)-(q<.12?-.08:0);
@@ -118,25 +121,26 @@ function clump({seed=1,n=60,R=1,H=1.2,size=.7,col=false}){sd=seed;for(let i=0;i<
   const up=nm(add(add(o.map(x=>x*(col?.18:.45)),[0,col?1.5:.7,0]),[rr(-.5,.5),0,rr(-.5,.5)].map(x=>x*(col?.35:1))));let n_=nm(add(o,[rr(-.4,.4),rr(-.1,.4),rr(-.4,.4)])),s=nm(cr(up,n_));n_=cr(s,up);if(dot(n_,o)<0){s=s.map(x=>-x);n_=n_.map(x=>-x)}const h=size*rr(.8,1.2),k=(rnd()*4)|0,u0=(k%2)*.5,v0=k<2?.5:0,tn=rr(.88,1.12),ph=rnd(),row=[];
   for(const tt of[0,1])for(const e of[-1,1]){const p=add(add(add(c,up,h*(tt-.5)),s,e*h*(col?.36:.5)),n_,0),y=cl(p[1]/H),g=(col?mix(.50,1,cl(Math.hypot(p[0],p[2])/R*1.1))*mix(.7,1,y):mix(.38,1,Math.pow(y,.8)))*tn;row.push(l.v(p,nm(add([p[0]/R,(p[1]-H*.35)/H*1.2,p[2]/R],n_,.35)),[u0+.5*(1+e)/2,v0+.5*tt],[g*1.02,g,g*.97],[col?y*.5:.15,tt*.8,ph]))}l.f(row[0],row[1],row[3],row[2])}return l.out()}
 /* ======== the forest: every tree of the page in its own place, near ones full, far ones light ======== */
-const NEAR=mobile?62:105,K=[],mk=(near,far,ml,mw)=>({g:[near,far],m:[mw,ml],a:[],c:[]});
+const NEAR=mobile?62:105,K=[],mk=(near,far,ml,mw)=>({g:[near,far],m:[mw,ml],a:[],c:[]}),kind=(near,far,mw,ml)=>{const k=mk(near,far,ml,mw);k.small=1;K.push(k);return k};
 const LS=[{seed:3,H:7.25,R:2.25,y0:1.85},{seed:14,H:7.9,R:1.95,y0:1.9},{seed:27,H:6.7,R:2.45,y0:1.8},{seed:41,H:7.4,R:2.15,y0:2.1}],PS=[{seed:4},{seed:19,L:3.2,dry:3},{seed:33,L:2.9,dry:6}];
 for(const q of LS)K.push(mk(leafy({...q,pads:40,...(mobile?{per:6,size:1.18,seg:6,minR:.024}:{per:10,size:1.02,seg:9,minR:.014})}),leafy({...q,pads:40,per:mobile?4:5,size:mobile?1.14:1.10,seg:4,minR:.05,bend:false,soft:1}),mL,mB));
 for(const q of PS){const d=q.dry||5;K.push(mk(palm(mobile?{...q,n:36,seg:5,tseg:8,dry:Math.min(4,d)}:{...q,n:48,seg:8,tseg:14,dry:d}),palm({...q,n:mobile?26:30,seg:4,tseg:5,dry:0,crest:false,W:.70}),mP,mQ))}
-K.push(mk([null,clump({n:mobile?96:170,R:.66,H:5.2,size:mobile?.95:.78,col:true})],[null,clump({n:46,R:.66,H:5.2,size:1.30,col:true})],mL));
+K.push(mk([null,clump({n:mobile?130:260,R:.70,H:5.2,size:mobile?.80:.62,col:true})],[null,clump({n:54,R:.70,H:5.2,size:1.20,col:true})],mL));
 K.push(mk([null,clump({seed:9,n:mobile?26:46,R:1,H:1.15,size:mobile?.86:.72})],[null,clump({seed:9,n:mobile?11:14,R:1,H:1.15,size:1.2})],mL));
 const LK=0,PK=LS.length,CK=PK+PS.length,BK=CK+1;
-function grow(S,SC){let q=77;const rn=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296},m4=new T.Matrix4(),W4=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),Z=new T.Vector3(),UP=new T.Vector3(0,1,0),old=[];
+let put,tint;const palm1=(x,y,z,s,c)=>put(PK+((x*7+z*5|0)%PS.length+PS.length)%PS.length,x,y,z,s*1.05,s,c),tree1=(x,y,z,s,sy,c)=>put(LK+((x*3+z*7|0)%LS.length+LS.length)%LS.length,x,y,z,s,sy,c),shrub1=(x,y,z,s,sy,c)=>put(BK,x,y,z,s,sy,c);
+function grow(S,SC,more){let q=77;const rn=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296},m4=new T.Matrix4(),W4=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),Z=new T.Vector3(),UP=new T.Vector3(0,1,0),old=[];
  S.updateMatrixWorld(true);const all=re=>{const l=[];S.traverse(o=>{if(o.isInstancedMesh&&re.test(o.name))l.push(o)});return l},each=(re,f)=>{for(const o of all(re)){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);W4.multiplyMatrices(o.matrixWorld,m4);P.setFromMatrixPosition(W4);const e=m4.elements;f(P.x,P.y,P.z,Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),o.name)}old.push(o)}};
- const put=(k,x,y,z,s,sy,c)=>{m4.compose(P.set(x,y,z),Q.setFromAxisAngle(UP,rn()*6.2832),Z.set(s,sy,s));K[k].a.push(...m4.elements);K[k].c.push(...c)},tint=(d=.26,h=.16)=>{const t=1-d*.55+rn()*d,w=(rn()-.42)*h;return[t*(1+w),t,t*(1-w*.8)]};
+ put=(k,x,y,z,s,sy,c,ry=rn()*6.2832)=>{m4.compose(P.set(x,y,z),Q.setFromAxisAngle(UP,ry),Z.set(s,sy,s));k=k.a?k:K[k];k.a.push(...m4.elements);k.c.push(...c)};tint=(d=.26,h=.16)=>{const t=1-d*.55+rn()*d,w=(rn()-.42)*h;return[t*(1+w),t,t*(1-w*.8)]};
  each(/^c-t\d\dk$/,(x,y,z,s,sy,n)=>{const k=(rn()*LS.length)|0;put(LK+k,x,0,z,s*[2.15,1.85,2.4][+n[3]]/2.25*1.06,s*.98*(.94+rn()*.12),tint())});for(const o of all(/^c-t\d\dg$/))old.push(o);
  const tk=[];each(/^(trk|y-tk)$/,(x,y,z,s,h)=>{tk.push([x,z,s]);const H=h+s*1.15,k=H/7.25;put(LK+((rn()*LS.length)|0),x,0,z,Math.max(k*.85,s*1.2/2.25),k,tint())});
  each(/^(tree|y-tr)$/,(x,y,z,s,sy)=>{if(sy/s>1.8)return put(CK,x,0,z,s*1.75,(y+sy)/5.2,[.72,.76,.80]);if(tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<t[2]*1.55))return;put(BK,x,Math.max(0,y-sy),z,s*1.1,sy*1.5,tint())});
  each(/^(palm|y-pl|h-p)$/,(x,y,z,s,sy)=>put(PK+((rn()*PS.length)|0),x,y,z,s*1.05,sy,tint(.20,.10)));for(const o of all(/^(y-pt|h-pt)$/))old.push(o);
  each(/^bush$/,(x,y,z,s,sy)=>put(BK,x,y,z,s*1.08,sy*1.2,tint(.3,.2).map(v=>v*.86)));
- for(const o of old){o.parent?.remove(o);o.dispose()}
- for(const k of K){k.n=k.a.length/16;k.a=new Float32Array(k.a);k.c=new Float32Array(k.c);k.f=new Uint8Array(k.n).fill(9);k.s=[0,1].map(j=>{const M=new T.InstancedBufferAttribute(new Float32Array(k.n*16),16),Cc=new T.InstancedBufferAttribute(new Float32Array(k.n*3),3);M.setUsage(T.DynamicDrawUsage);const ms=[0,1].map(i=>{if(!k.g[j][i]||!k.n)return null;const o=new T.InstancedMesh(k.g[j][i],k.m[i],0);o.instanceMatrix=M;if(i)o.instanceColor=Cc;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.name=j?'y-agf':'ag-n';S.add(o);return o});return{M,Cc,ms}})}
+ more?.({S,each,all,old,put,tint});for(const o of old){o.parent?.remove(o);o.dispose()}
+ for(const k of K){k.n=k.a.length/16;k.a=new Float32Array(k.a);k.c=new Float32Array(k.c);k.f=new Uint8Array(k.n).fill(9);k.s=[0,1].map(j=>{const M=new T.InstancedBufferAttribute(new Float32Array(k.n*16),16),Cc=new T.InstancedBufferAttribute(new Float32Array(k.n*3),3);M.setUsage(T.DynamicDrawUsage);const ms=[0,1].map(i=>{if(!k.g[j][i]||!k.n)return null;const o=new T.InstancedMesh(k.g[j][i],k.m[i],0);o.instanceMatrix=M;if(i)o.instanceColor=Cc;o.castShadow=!(k.noShade||j&&k.small);o.receiveShadow=true;o.frustumCulled=false;o.name=j?'y-agf':'ag-n';S.add(o);return o});return{M,Cc,ms}})}
  lx=1e9}
 /* near and far copies change places as the camera moves; a little slack, so nothing flips back and forth */
 let lx=1e9,ly=0,lz=0;function lod(cam){const p=cam.position;if(Math.hypot(p.x-lx,p.y-ly,p.z-lz)<4)return false;lx=p.x;ly=p.y;lz=p.z;let any=false;for(const k of K){if(!k.n)continue;let ch=false;for(let i=0;i<k.n;i++){const e=i*16,d=Math.hypot(k.a[e+12]-lx,k.a[e+13]+3-ly,k.a[e+14]-lz),f=d<(k.f[i]===0?NEAR*1.08:NEAR)?0:1;if(f!==k.f[i]){k.f[i]=f;ch=true}}if(!ch)continue;any=true;const n=[0,0];for(let i=0;i<k.n;i++){const f=k.f[i],s=k.s[f],j=n[f]++;s.M.array.set(k.a.subarray(i*16,i*16+16),j*16);s.Cc.array.set(k.c.subarray(i*3,i*3+3),j*3)}for(const f of[0,1]){const s=k.s[f];s.M.needsUpdate=s.Cc.needsUpdate=true;for(const o of s.ms)if(o)o.count=n[f]}}return any}
-const stats=()=>K.map((k,i)=>[i,k.n,...[0,1].map(j=>(k.g[j][0]?k.g[j][0].index.count/3:0)+k.g[j][1].index.count/3)]);
-return{grow,lod,stats,K,GUST}}
+const stats=()=>K.map((k,i)=>[i,k.n,...[0,1].map(j=>(k.g[j][0]?k.g[j][0].index.count/3:0)+(k.g[j][1]?k.g[j][1].index.count/3:0))]);
+return{grow,lod,stats,K,GUST,kind,B,mat,tex,tube,palm:palm1,tree:tree1,shrub:shrub1,h:{add,sub,len,nm,cr,dot,mix,cl}}}
