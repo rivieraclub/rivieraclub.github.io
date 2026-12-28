@@ -1,14 +1,14 @@
 /* Trees: leafy trees, date palms, cypresses and shrubs. Built from leaf pictures drawn by bake.py; same engine, light and shadow as the page. */
 import * as T from './three.module.js';
 /* the pictures: colour above, shape below; surface directions; bark */
-export async function agacPx(){const g=async(f,w,h)=>{const r=await fetch(f);if(!r.ok)throw new Error(f);const img=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);return x.getImageData(0,0,w,h).data};
+export async function agacPx(F){const g=async(f,w,h)=>{const img=await createImageBitmap(new Blob([await F[f]],{type:'image/webp'}));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);return x.getImageData(0,0,w,h).data};
  const[a,b,n,q]=await Promise.all([g('agac-yarpaq.webp',1024,2048),g('agac-palma.webp',1024,2048),g('agac-yon.webp',512,1024),g('agac-qabiq.webp',512,512)]);
  const two=d=>{const o=new Uint8Array(1024*1024*4);for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){const i=((1023-y)*1024+x)*4,j=(y*1024+x)*4;o[i]=d[j];o[i+1]=d[j+1];o[i+2]=d[j+2];o[i+3]=d[j+1024*1024*4]}return o},cut=(d,W,x0,y0,w,h)=>{const o=new Uint8Array(w*h*4);for(let y=0;y<h;y++)o.set(d.subarray(((y0+y)*W+x0)*4,((y0+y)*W+x0+w)*4),(h-1-y)*w*4);return o};
  return{yarpaq:two(a),palma:two(b),yarpaqN:cut(n,512,0,0,512,512),palmaN:cut(n,512,0,512,512,512),qT:cut(q,512,0,0,256,512),qP:cut(q,512,256,0,256,512)}}
 export function agac(X){
 const{U,std,lampLit,mobile,px}=X;const PI=Math.PI,C=Math.cos,N=Math.sin;
 let sd=5;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},rr=(a,b)=>a+(b-a)*rnd();
-const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len=a=>Math.hypot(...a),nm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len=a=>Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]),nm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 /* ---- pictures ---- */
 const AT=.40;
 function tex(d,w,h,o={}){const t=new T.DataTexture(d,w,h);t.colorSpace=o.lin?T.NoColorSpace:T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=mobile?4:8;if(o.rep)t.wrapS=t.wrapT=T.RepeatWrapping;
@@ -92,7 +92,7 @@ function leafy({seed=3,H=7.25,R=2.25,y0=1.85,pads=34,per=9,size=1.12,seg=8,minR=
  const cards=[];for(const g of pd){const m=g.inn?Math.round(per*.6)||1:per;for(let j=0;j<m;j++){const u=1-(j+.5)/m*1.75,a=j*2.39996+rnd()*1.2,q=Math.sqrt(Math.max(0,1-u*u)),e=[C(a)*q,u,N(a)*q],o=nm(add(e.map(x=>x*.9),g.d,.75));const c=add(g.p,[e[0]*g.r,e[1]*g.r*.62,e[2]*g.r],rr(.62,1)),rad=j%4==3,up=nm(add(add(o.map(x=>x*(rad?.95:.30)),[0,rad?.3:.62,0]),[rr(-.75,.75),rr(-.45,.35),rr(-.75,.75)]));cards.push({c,up,o,h:size*rr(.80,1.18)*(g.inn?1.12:1),k:(rnd()*4)|0,g})}}
  /* how much sky each spot sees: thinned by the leaves in the way */
  const dirs=[];for(let i=0;i<20;i++){const u=1-(i+.5)/20*1.45,a=i*2.39996,q=Math.sqrt(1-u*u);dirs.push([C(a)*q,u,N(a)*q,.35+.65*Math.max(0,u)])}
- const sky=p=>{let s=0,ws=0;for(const d of dirs){let tau=0;for(const g of pd){const v=sub(g.p,p),t=dot(v,d);if(t<-.2)continue;const q=len(sub(v,[d[0]*t,d[1]*t,d[2]*t])),rad=g.r*1.05;if(q<rad)tau+=(1-q*q/rad/rad)*Math.min(1,(t+.35)/.7)}s+=Math.exp(-tau*.62)*d[3];ws+=d[3]}return s/ws};
+ const sky=p=>{let s=0,ws=0;for(const d of dirs){let tau=0;for(const g of pd){const v0=g.p[0]-p[0],v1=g.p[1]-p[1],v2=g.p[2]-p[2],t=v0*d[0]+v1*d[1]+v2*d[2];if(t<-.2)continue;const x=v0-d[0]*t,y=v1-d[1]*t,z=v2-d[2]*t,q=Math.sqrt(x*x+y*y+z*z),rad=g.r*1.05;if(q<rad)tau+=(1-q*q/rad/rad)*Math.min(1,(t+.35)/.7)}s+=Math.exp(-tau*.62)*d[3];ws+=d[3]}return s/ws};
  const l=new B(),cc=[0,cy-.35,0];for(const q of cards){let n=nm(add(add(q.o,[0,.35,0]),[rr(-.42,.42),rr(-.2,.45),rr(-.42,.42)]));let s=nm(cr(q.up,n));n=cr(s,q.up);if(dot(n,q.o)<0){s=s.map(x=>-x);n=n.map(x=>-x)}
   const w=q.h*1.02,b0=add(q.c,q.up,-q.h*.5),nd=q.g.node!=null?nodes[q.g.node]:{w:.3,ph:0},ph=nd.ph,tn=rr(.88,1.12),wm=rr(-.05,.09),k=q.k,u0=(k%2)*.5,v0=k<2?.5:0,fl=rnd()<.5,rows=bend?[0,.52,1]:[0,1],cup=.10*q.h;let pr=null;
   for(const t of rows){const row=[];for(const e of[-1,1]){const p=add(add(add(b0,q.up,q.h*t),s,e*w*.5),n,-(t-.4)*(t-.4)*cup*2.2);const v=nm([(p[0]-cc[0])/R,(p[1]-cc[1])/ry,(p[2]-cc[2])/R]),pl=nm(sub(p,q.g.p)),nn=nm(add(add(v.map(x=>x*(.75+.35*soft)),pl,.55-.30*soft),n,.38-.12*soft)),A=cl(Math.pow(sky(p),1.15)*1.42*mix(mix(.66,.86,soft),mix(1.10,1.03,soft),pl[1]*.5+.5),mix(.09,.20,soft),1),g=A*tn;

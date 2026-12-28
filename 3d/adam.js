@@ -1,6 +1,6 @@
 /* people and bicycles: a few models loaded once, posed on the graphics chip, repeated in other clothes; simple copies far away, none out of view */
 import * as T from './three.module.js';
-export const adamPx=()=>fetch('adam.dat?v=2728').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+export const adamPx=ac=>fetch('adam2.dat?v=2905').then(r=>{if(!r.ok)throw new Error('adam '+r.status);return r.arrayBuffer()}).then(b=>ac(new Uint8Array(b)));
 export function adam({YOL,SC,shoreZ,mobile,lampLit,U,SU,sdT,BIAS,YX,ql,bin}){
 const PI=Math.PI,H=new Uint32Array(bin,0,1)[0],M=JSON.parse(new TextDecoder().decode(new Uint8Array(bin,4,H))),B0=4+H,un=v=>({value:v});
 let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},rr=(a,b)=>a+(b-a)*rnd(),pick=a=>a[(rnd()*a.length)|0];

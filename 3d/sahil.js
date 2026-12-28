@@ -1,10 +1,10 @@
 // Pictures of our own making for the shore and the pool: sand, foam, stone; and the sea's waves, worked out here.
 import * as T from './three.module.js';
-const pic=async f=>{const r=await fetch(f);if(!r.ok)throw new Error(f);const img=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height).data;c.width=c.height=1;return{d,w:img.width,h:img.height}};
+const pic=async b=>{const img=await createImageBitmap(new Blob([await b],{type:'image/webp'})),c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height).data;c.width=c.height=1;return{d,w:img.width,h:img.height}};
 /* grey pictures stacked in one file -> the channels of one texture */
 const stack=(p,n)=>{const w=p.w,h=p.h/n,o=new Uint8Array(w*h*4);for(let k=0;k<4;k++)for(let i=0,s=k*w*h*4;i<w*h;i++)o[i*4+k]=k<n?p.d[s+i*4]:255;return{o,w,h}};
 const tex=({o,w,h},an=8,cl=0)=>{const t=new T.DataTexture(o,w,h);t.wrapS=T.RepeatWrapping;t.wrapT=cl?T.ClampToEdgeWrapping:T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=an;t.needsUpdate=true;return t};
-export async function sahilPx(){const[b,c,d]=await Promise.all(['qum','kopuk','das'].map(n=>pic(n+'.webp?v=2802')));return{qum:stack(b,3),kop:stack(c,2),das:stack(d,1)}}
+export async function sahilPx(F){const[b,c,d]=await Promise.all(['qum','kopuk','das'].map(n=>pic(F[n+'.webp'])));return{qum:stack(b,3),kop:stack(c,2),das:stack(d,1)}}
 export const sahilT=(p,mobile)=>({qum:tex(p.qum,mobile?4:8),kop:tex(p.kop,mobile?4:8),das:tex(p.das,mobile?4:8)});
 /* a patch of wind sea that repeats without a seam: slope in x and z, height. The crests are drawn together, the troughs are wide */
 export function dalga(n=512,seed=5){let s=seed;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return(s+.5)/4294967296},gs=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(6.28318*rnd());
