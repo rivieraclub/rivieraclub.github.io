@@ -36,7 +36,7 @@ function wall(m,tilt){const o=m.onBeforeCompile,k='fw'+(++id),c=Math.cos(tilt).t
 const RM=`
 vec3 room(vec3 p,vec3 r,vec2 ub,float id,float kd,float N,out float on){
  float fl=floor((p.y-${F0.toFixed(2)})/${FH.toFixed(3)}),y0=fl*${FH.toFixed(3)}+${F0.toFixed(2)},y1=y0+3.05;float a=h2(vec2(id*.137,fl+3.)),b=h2(vec2(id*.291,fl+11.)),c=h2(vec2(id*.173,fl+23.));
- on=N*step(a,kd>1.5?.42:.36);
+ on=N*step(a,kd>1.5?.52:.47);
  float D=kd>1.5?6.:3.6+1.8*b;r.z=max(r.z,.04);p.y=min(p.y,y1-.02);
  float tu=((r.x>0.?ub.y:ub.x)-p.x)/(abs(r.x)<1e-4?1e-4:r.x),ty=((r.y>0.?y1:y0)-p.y)/(abs(r.y)<1e-4?1e-4:r.y),tb=D/r.z,t=min(tb,min(tu,ty));
  vec3 h=vec3(p.xy,0.)+r*t;float w=ub.y-ub.x,hu=(h.x-ub.x)/w,hy=(h.y-y0)/3.05;vec3 al;float lamp=0.;vec2 mid=vec2(.5*(ub.x+ub.y),D*.5);
