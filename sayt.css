@@ -198,3 +198,6 @@ footer{border-top:1px solid var(--xett)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.alt,.men .alq,.men .ust,.cert .ust{background:#0f1b29}}
 @media(min-width:901px){.soz{bottom:158px}.soz b{font-size:min(9.8vw,138px)}.giris:after{height:46%;background:linear-gradient(transparent,rgba(13,23,34,.3) 40%,rgba(13,23,34,.66) 76%,#0d1722 100%)}.giris-t{padding-bottom:46px}.giris-t h1{font-size:clamp(28px,2.8vw,40px)}}
 .giris-t .izh{margin-top:12px;font-size:16px}
+/* hovuza 360° baxış: gəzinti ilə yan-yana, telefonda alt-alta */
+.gzs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 26px}.gzs .gzl{margin:0;flex:none}.gzl:hover svg path[fill=none]{stroke:#121a22}#hvl svg{padding:5px;fill:none}
+@media(max-width:900px){.gzs{flex:1 0 100%;display:grid;justify-content:center;justify-items:start;margin-bottom:-14px}.gzs .gzl{min-height:44px}}
