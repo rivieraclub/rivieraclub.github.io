@@ -201,3 +201,20 @@ footer{border-top:1px solid var(--xett)}
 /* hovuza 360° baxış: gəzinti ilə yan-yana, telefonda alt-alta */
 .gzs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 26px}.gzs .gzl{margin:0;flex:none}.gzl:hover svg path[fill=none]{stroke:#121a22}#hvl svg{padding:5px;fill:none}
 @media(max-width:900px){.gzs{flex:1 0 100%;display:grid;justify-content:center;justify-items:start;margin-bottom:-14px}.gzs .gzl{min-height:44px}}
+/* giriş: hovuzun təbii şəkli. Bina açıq və işıqlı qalır, yazılar suyun altındadır */
+.giris picture{overflow:hidden}.giris picture img{object-position:62% 0}
+.giris picture:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(9,24,40,0) 52%,rgba(9,24,40,.3) 60%,rgba(9,24,40,.5) 74%,rgba(11,24,38,.72) 88%,#0d1722 100%)}
+.giris:after{display:none}
+.giris:before{height:124px;background:linear-gradient(rgba(13,23,34,.6),rgba(13,23,34,0))}
+header .logo{position:relative}header .logo:before{content:"";position:absolute;inset:-15px -17px;border-radius:50%;background:radial-gradient(closest-side,rgba(9,20,32,.86),rgba(9,20,32,.78) 58%,rgba(9,20,32,.34) 80%,rgba(9,20,32,0))}header .logo img{position:relative;filter:drop-shadow(0 0 1px rgba(8,18,30,.9)) drop-shadow(0 1px 9px rgba(8,18,30,.85))}header nav a,.dil button{text-shadow:0 0 2px rgba(8,18,30,.55),0 1px 9px rgba(8,18,30,.8)}.dil button{opacity:.92}
+.soz i{background-image:linear-gradient(#fffaf0 18%,#f3dcb0 62%,#ecca92)}.soz b{filter:drop-shadow(0 2px 14px rgba(6,18,30,.5))}
+.soz span,.giris-t h1,.giris-t .gzl,.giris .d.a{text-shadow:0 1px 10px rgba(6,18,30,.65)}
+.giris-t .d.k{background:var(--qcam),rgba(11,24,38,.6)}.giris-t .d.a{background:rgba(11,24,38,.5)}
+@media(max-width:900px){.giris picture{bottom:auto;top:min(0px,calc(100vh - 350px - 73vw));top:min(0px,calc(max(560px,100svh) - 350px - 73vw));height:max(125vw,calc((100vh - 350px)/.6));height:max(125vw,calc((100svh - 350px)/.6))}}
+@media(max-width:900px) and (min-aspect-ratio:4/5),(min-width:901px){.giris picture{top:0;height:100%}.giris picture img{object-position:50% 55%}}
+@media(max-width:900px) and (min-aspect-ratio:4/5){.giris picture img{object-position:50% 80%}}
+@media(min-width:901px){.giris picture:after{background:linear-gradient(rgba(9,24,40,0) 50%,rgba(9,24,40,.26) 62%,rgba(9,24,40,.52) 80%,#0d1722 100%)}}
+/* kompüter: menyunun və dillərin altında dar şüşə zolaq, şəklin qalanı işıqlı qalır */
+@media(min-width:901px){.giris:before{height:104px;background:linear-gradient(rgba(13,23,34,.34),rgba(13,23,34,0))}header nav,header .dil{border:1px solid rgba(214,226,244,.2);border-radius:12px;background:rgba(11,22,34,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}header nav{padding:0 20px}header .dil{padding:0 6px}header nav a{color:#fff}.dil button{opacity:1}}
+/* kompüter: iki düymə bir sırada, iki keçid onların altında; xətt həmişə RIVIERA-nın altında qalır */
+@media(min-width:901px){.giris{display:flex;flex-direction:column;justify-content:flex-end}.soz,.giris-t{position:relative;top:auto;bottom:auto;width:100%;margin:0 auto;box-sizing:border-box}.soz b{font-size:min(9.4vw,132px);margin-bottom:12px}.giris-t{align-items:flex-start;padding-top:22px;padding-bottom:30px}.giris-t h1{flex:1;min-width:0;padding-top:6px}.giris-t .dd{width:min(500px,50%);gap:12px;justify-content:flex-end}.giris-t .dd .d{flex:1;min-width:0}.gzs{flex:1 0 100%;gap:0 22px;margin-top:2px}.gzs .gzl{font-size:15.5px}.giris-t:before{top:-16px}}
