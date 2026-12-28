@@ -49,3 +49,8 @@ header{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:ce
 @media(max-width:899px){#noqte button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-height:560px){#lift{--h:62px}#lift .ed{font-size:72px}#metn h2{font-size:34px}#metn section,#lift{bottom:92px}.alt{bottom:16px}}
 @media(prefers-reduced-motion:reduce){#metn .q svg{animation:none}#iti img,#metn section,#lift #on{transition-duration:.01s}}
+
+/* duman görünüşü: şəffaf düymələr, nazik yazı */
+.bagla,.d{border-radius:12px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}.bagla{border-color:rgba(214,226,244,.34);background:rgba(13,23,34,.4)}
+.d{border:1px solid rgba(232,196,132,.78);background:linear-gradient(rgba(222,180,112,.34),rgba(210,169,101,.2)),rgba(13,23,34,.42);color:#fbe6c0;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}.d:hover{background:linear-gradient(rgba(222,180,112,.5),rgba(210,169,101,.34)),rgba(13,23,34,.42)}
+#metn h2,#lift .ed,#lift i b{font-weight:400}#dz,#nisan span{border-radius:9px;border-color:rgba(214,226,244,.3);background:rgba(13,23,34,.74)}
