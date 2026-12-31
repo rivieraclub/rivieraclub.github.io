@@ -704,6 +704,8 @@ const GH = (()=>{ const h=location.hostname, m=h.match(/^([^.]+)\.github\.io$/i)
 const getTok=()=>window.__acar||"";
 const b64 = str => { const bytes=new TextEncoder().encode(str); let bin=""; bytes.forEach(c=>bin+=String.fromCharCode(c)); return btoa(bin); };
 /* fayl hər dəfə yenidən oxunur, dəyişiklik onun üstünə yazılır: iki nəfər eyni vaxtda işləyəndə bir-birinin yazısını silmir */
+/* yeniləmələr saytın adından yazılır, şəxsi e-poçt tarixçəyə düşmür */
+const AD={name:"rivieraclub",email:"rivieraclub@users.noreply.github.com"};
 async function ghWrite(make, token){
   const url=`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
   const hdr={Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"};
@@ -713,7 +715,7 @@ async function ghWrite(make, token){
   const j=await cur.json(), old=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));
   if(!old||!old.units) throw {code:"http"};
   const state=make(old), pub=JSON.parse(JSON.stringify(state)); for(const k in (pub.units||{})){ const x=pub.units[k]; if(x&&x.s==="sold"){ delete x.p; delete x.q; delete x.d; } }
-  const r=await fetch(url,{method:"PUT",headers:hdr,body:JSON.stringify({message:`Mənzil məlumatları yeniləndi · ${new Date().toISOString().slice(0,16).replace("T"," ")}`,content:b64(JSON.stringify(pub)),branch:GH.branch,sha:j.sha})});
+  const r=await fetch(url,{method:"PUT",headers:hdr,body:JSON.stringify({message:`Mənzil məlumatları yeniləndi · ${new Date().toISOString().slice(0,16).replace("T"," ")}`,content:b64(JSON.stringify(pub)),branch:GH.branch,sha:j.sha,committer:AD,author:AD})});
   if(r.status===401||r.status===403) throw {code:"auth"};
   if(r.status===409) throw {code:"conflict"};
   if(!r.ok) throw {code:"http"};
